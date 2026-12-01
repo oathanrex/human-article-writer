@@ -32,9 +32,18 @@ built from a summary of a book from shipping as if the writer had read the resea
 import argparse
 import json
 import os
+import pathlib
 import re
 import sys
 from datetime import date
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
+HERE = pathlib.Path(__file__).resolve().parent
+REPO_ROOT = HERE.parent
 
 TYPES = ("own", "primary", "secondary", "book-summary")
 FAIL, WARN, INFO = "FAIL", "WARN", "INFO"
@@ -55,11 +64,29 @@ URL = re.compile(r"https?://\S+", re.I)
 
 
 def extract_numbers(text):
-    """Return [(literal, kind, line_no)] for measured numbers outside code fences."""
-    out, in_code = [], False
-    for i, line in enumerate(text.splitlines(), 1):
-        if line.strip().startswith("```"):
-            in_code = not in_code
+    """Return [(literal, kind, line_no)] for measured numbers outside code fences and frontmatter."""
+    out = []
+    lines = text.splitlines()
+    start_idx = 0
+    if lines and lines[0].strip() == "---":
+        for idx in range(1, len(lines)):
+            if lines[idx].strip() == "---":
+                start_idx = idx + 1
+                break
+
+    in_code = False
+    fence_char = None
+    for i, line in enumerate(lines, 1):
+        if i <= start_idx:
+            continue
+        stripped = line.strip()
+        if not in_code and (stripped.startswith("```") or stripped.startswith("~~~")):
+            in_code = True
+            fence_char = stripped[:3]
+            continue
+        if in_code and stripped.startswith(fence_char):
+            in_code = False
+            fence_char = None
             continue
         if in_code or line.lstrip().startswith("#"):
             continue
@@ -127,7 +154,25 @@ def parse_table(text):
     return rows
 
 
-def check(article_text, claims_text):
+def _resolve_own_source(source, base_dirs=()):
+    """Resolve an `own` evidence file path against CWD, base_dirs, or repo root."""
+    cleaned = source.strip().strip("`'\"")
+    candidates = [cleaned]
+    first_tok = source.split()[0].strip("`'\"") if source.split() else ""
+    if first_tok and first_tok != cleaned:
+        candidates.append(first_tok)
+    search_roots = [pathlib.Path.cwd(), *base_dirs, REPO_ROOT]
+    for cand in candidates:
+        p = pathlib.Path(cand)
+        if p.is_absolute() and p.exists():
+            return True
+        for root in search_roots:
+            if (root / p).exists():
+                return True
+    return False
+
+
+def check(article_text, claims_text, base_dirs=()):
     findings = []
 
     def add(level, where, msg):
@@ -170,7 +215,7 @@ def check(article_text, claims_text):
         if ctype == "own":
             if not source:
                 add(FAIL, rid, "type=own needs a path to the file that proves it")
-            elif not os.path.exists(source.split()[0].strip("`'\"")):
+            elif not _resolve_own_source(source, base_dirs=base_dirs):
                 add(FAIL, rid, "type=own but the file does not exist: %s" % source)
         elif ctype == "primary":
             if not (DOI.search(source) or URL.search(source)):
@@ -197,29 +242,32 @@ def check(article_text, claims_text):
 
         key = value_key(value)
         if key:
-            claimed_values[key] = (rid, ctype)
+            prev = claimed_values.get(key)
+            if prev is None or ctype in ("own", "primary"):
+                claimed_values[key] = (rid, ctype)
 
     # every measured number in the draft must have a row
-    covered, covered_strong = set(), set()
+    covered_rids = set()
+    covered_strong_count = 0
     for lit, kind, line in article_nums:
         key = value_key(lit)
         hit = claimed_values.get(key) if key else None
         if hit:
             rid, ctype = hit
-            covered.add(rid)
+            covered_rids.add(rid)
             if ctype in ("own", "primary"):
-                covered_strong.add(rid)
+                covered_strong_count += 1
         else:
             add(FAIL, "line %d" % line,
                 "number %r has no row in the claims file (%s)" % (lit, kind))
 
     # claims that exist but are never used by the draft are dead weight
-    unused = [rid for rid, _ in claimed_values.values() if rid not in covered]
+    unused = [rid for rid, _ in claimed_values.values() if rid not in covered_rids]
     if unused:
         add(INFO, "claims", "row(s) not used by this draft: " + ", ".join(sorted(set(unused))))
 
     return {"rows": len(rows), "numbers": len(article_nums),
-            "covered": len(covered_strong)}, findings
+            "covered": covered_strong_count}, findings
 
 
 def render(stats, findings, article, claims_file):
@@ -260,29 +308,39 @@ def main(argv=None):
     args = ap.parse_args(argv)
 
     for path in (args.article, args.claims):
-        if not os.path.exists(path):
+        if not os.path.isfile(path):
             print("no such file: %s" % path, file=sys.stderr)
             return 2
 
-    with open(args.article, encoding="utf-8") as f:
-        article = f.read()
-    with open(args.claims, encoding="utf-8") as f:
-        claims = f.read()
+    try:
+        with open(args.article, encoding="utf-8") as f:
+            article = f.read()
+        with open(args.claims, encoding="utf-8") as f:
+            claims = f.read()
+    except (OSError, UnicodeDecodeError) as exc:
+        print("failed to read input: %s" % exc, file=sys.stderr)
+        return 2
 
     if args.list_numbers:
         for lit, kind, line in extract_numbers(article):
             print("line %-4d %-8s %s" % (line, kind, lit))
         return 0
 
-    stats, findings = check(article, claims)
+    base_dirs = (
+        pathlib.Path(args.claims).resolve().parent,
+        pathlib.Path(args.article).resolve().parent,
+    )
+    stats, findings = check(article, claims, base_dirs=base_dirs)
     if stats is None:
         for f in findings:
             print("%s: %s" % (f["where"], f["message"]), file=sys.stderr)
         return 2
 
-    fails = render(stats, findings, args.article, args.claims)
     if args.json:
-        print(json.dumps({"stats": stats, "findings": findings, "fails": fails}, indent=2))
+        fails = sum(1 for f in findings if f["level"] == FAIL)
+        print(json.dumps({"stats": stats, "findings": findings, "fails": fails}, indent=2, ensure_ascii=False))
+    else:
+        fails = render(stats, findings, args.article, args.claims)
     return 1 if fails else 0
 
 

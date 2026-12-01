@@ -267,6 +267,37 @@ class TestCheckerIntegration(unittest.TestCase):
         res = self.run_checker(["non_existent_file_xyz_123.md"])
         self.assertEqual(res.returncode, 2)
 
+    def test_inline_code_dunders_and_yaml_frontmatter_ignored(self):
+        with tempfile.NamedTemporaryFile("w+", suffix=".md", delete=False, encoding="utf-8") as tf:
+            tf.write(
+                "---\n"
+                "title: Demo\n"
+                "description: delves into **ignored** yaml\n"
+                "---\n\n"
+                "# Demo Title\n\n"
+                "Short intro using `__init__` and `--flag` cleanly.\n\n"
+                "~~~\n"
+                "**bold inside tilde fence**\n"
+                "~~~\n\n"
+                "## Practical Section\n\n"
+                "Python calls __init__ when constructing objects. That's all.\n"
+            )
+            temp_path = tf.name
+
+        try:
+            res = self.run_checker([temp_path, "--json"])
+            self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+            payload = json.loads(res.stdout)
+            self.assertEqual(payload["fix"], [])
+        finally:
+            os.remove(temp_path)
+
+    def test_multilingual_sentence_splitting_non_latin(self):
+        ru_sample = "Первое короткое предложение. Второе предложение тоже здесь! Третье здесь."
+        self.assertEqual(len(check_article.sentences(ru_sample)), 3)
+        ja_sample = "最初の文です。次の文です！最後の文です。"
+        self.assertEqual(len(check_article.sentences(ja_sample)), 3)
+
 
 if __name__ == "__main__":
     unittest.main()

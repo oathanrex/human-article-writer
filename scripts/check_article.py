@@ -30,9 +30,25 @@ if hasattr(sys.stderr, "reconfigure"):
 HERE = pathlib.Path(__file__).resolve().parent
 REFS_DIR = HERE.parent / "references"
 
-SENT_SPLIT = re.compile(r"(?<=[.!?।])\s+(?=[A-Za-z0-9\u0900-\u097F\"'(\u00C0-\u017F])")
+SENT_SPLIT = re.compile(r"(?<=[.!?।۔])\s+(?=[^\s])|(?<=[。！？])\s*(?=[^\s])")
 # Unicode-aware word pattern covering Latin (with accents/umlauts), Devanagari combining marks, etc.
 WORD = re.compile(r"[\w\u0900-\u097F]+(?:['’][\w\u0900-\u097F]+)?", re.UNICODE)
+INLINE_CODE = re.compile(r"`[^`]+`")
+_PYTHON_DUNDER_RE = re.compile(
+    r"^__(?:init|main|name|str|repr|len|file|doc|dict|all|version|call|enter|exit|"
+    r"iter|next|eq|ne|lt|gt|le|ge|hash|bool|bytes|format|new|del|slots|class|"
+    r"module|qualname|annotations|getitem|setitem|delitem|contains|getattr|setattr)__$"
+)
+BOLD_MARKDOWN = re.compile(r"\*\*[^*\s][^*]*\*\*|(?<!\w)__[^_\s][^_]*__(?!\w)")
+
+
+def has_bold_markdown(line):
+    """Detect markdown bold (**text** or __text__) while ignoring Python dunder identifiers."""
+    for m in BOLD_MARKDOWN.finditer(line):
+        if _PYTHON_DUNDER_RE.match(m.group(0)):
+            continue
+        return True
+    return False
 
 # Common abbreviations whose trailing period is not a sentence boundary.
 # Protecting them prevents false sentence splits on "Dr. Smith", "e.g. that", etc.
@@ -596,21 +612,45 @@ def words(text):
     return WORD.findall(text)
 
 
+def strip_inline_code(text):
+    """Remove inline backtick code spans so identifiers like `__init__` or `--flag` aren't flagged."""
+    return INLINE_CODE.sub("", text)
+
+
+def frontmatter_end_index(lines):
+    """Return 1-based line number where leading YAML frontmatter ends, or 0 if none."""
+    if lines and lines[0].strip() == "---":
+        for idx in range(1, len(lines)):
+            if lines[idx].strip() == "---":
+                return idx + 1
+    return 0
+
+
 def parse(lines):
     """Return list of sections: dict(heading, start_line, body_lines[(no, text)]).
 
-    Handles code blocks properly by not classifying code lines as prose.
+    Handles code blocks (``` and ~~~) and YAML frontmatter properly.
     """
     sections = [{"heading": None, "line": 1, "body": []}]  # index 0 = intro
     h1_count = 0
     deep = []
     in_code_block = False
+    fence_char = None
+    fm_end = frontmatter_end_index(lines)
 
     for i, raw in enumerate(lines, 1):
+        if i <= fm_end:
+            continue
         s = raw.rstrip()
+        stripped = s.strip()
 
-        if s.strip().startswith("```"):
-            in_code_block = not in_code_block
+        if not in_code_block and (stripped.startswith("```") or stripped.startswith("~~~")):
+            in_code_block = True
+            fence_char = stripped[:3]
+            continue
+        if in_code_block and stripped.startswith(fence_char):
+            in_code_block = False
+            fence_char = None
             continue
 
         if in_code_block:
@@ -711,11 +751,8 @@ def main():
 
     try:
         text = sys.stdin.read() if a.file == "-" else pathlib.Path(a.file).read_text(encoding="utf-8")
-    except FileNotFoundError:
-        print(f"Error: File not found: {a.file}", file=sys.stderr)
-        sys.exit(2)
-    except PermissionError:
-        print(f"Error: Permission denied: {a.file}", file=sys.stderr)
+    except (FileNotFoundError, PermissionError, IsADirectoryError, UnicodeDecodeError, OSError) as exc:
+        print(f"Error reading {a.file}: {exc}", file=sys.stderr)
         sys.exit(2)
 
     ntext = norm(text)
@@ -724,42 +761,52 @@ def main():
 
     fixes, checks, infos = [], [], []
 
-    # ---- phrases, dashes, formatting (prose lines only, skip code blocks) ----
+    # ---- phrases, dashes, formatting (prose lines only, skip frontmatter & code blocks) ----
     hard, soft = load_phrases(lang)
     hard_re = [(p, phrase_regex(p)) for p in hard]
     soft_re = [(p, phrase_regex(p)) for p in soft]
 
+    fm_end = frontmatter_end_index(lines)
     in_code_block = False
+    fence_char = None
     for i, line in enumerate(lines, 1):
+        if i <= fm_end:
+            continue
         stripped = line.strip()
-        if stripped.startswith("```"):
-            in_code_block = not in_code_block
+        if not in_code_block and (stripped.startswith("```") or stripped.startswith("~~~")):
+            in_code_block = True
+            fence_char = stripped[:3]
+            continue
+        if in_code_block and stripped.startswith(fence_char):
+            in_code_block = False
+            fence_char = None
             continue
 
         # Skip formatting checks inside code blocks
         if in_code_block:
             continue
 
+        prose_line = strip_inline_code(line)
         for p, rx in hard_re:
-            if rx.search(line):
+            if rx.search(prose_line):
                 fixes.append(f'line {i}: banned phrase "{p}"')
         for p, rx in soft_re:
-            if rx.search(line):
+            if rx.search(prose_line):
                 checks.append(f'line {i}: filler/corporate word "{p}" (rewrite unless it is really the right word)')
-        if "\u2014" in line or re.search(r"\s\u2013\s", line) or re.search(r"\s--\s", line):
+        if "\u2014" in prose_line or re.search(r"\s\u2013\s", prose_line) or re.search(r"\s--\s", prose_line):
             fixes.append(f"line {i}: em dash or spaced dash, use a comma or full stop")
         if re.match(r"^\s*[-*+\u2022]\s+\S", line):
             fixes.append(f"line {i}: bullet point, use plain paragraphs")
         if re.match(r"^\s*\d+[.)]\s+\S", line):
             fixes.append(f"line {i}: numbered list, write steps as prose")
-        if re.search(r"\*\*[^*]+\*\*|__[^_]+__", line):
+        if has_bold_markdown(prose_line):
             fixes.append(f"line {i}: bold text, remove emphasis")
         if re.match(r"^\s*\|", line):
             fixes.append(f"line {i}: table row, produce tables separately")
-        for m in RISKY_CLAIM.finditer(line):
+        for m in RISKY_CLAIM.finditer(prose_line):
             checks.append(f'line {i}: absolute claim "{m.group(0)}", only keep it if the user verified it')
         # Transition/announcing phrases
-        for m in TRANSITION_ANNOUNCE.finditer(line):
+        for m in TRANSITION_ANNOUNCE.finditer(prose_line):
             checks.append(f'line {i}: transition/announcing phrase "{m.group(0)}", just start the topic directly')
 
     for i in deep:

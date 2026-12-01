@@ -163,10 +163,17 @@ class TestCli(unittest.TestCase):
         p = self.run_cli("--article", "examples/failing-secondary-source.md",
                          "--claims", "examples/failing-secondary-source.claims.md", "--json")
         self.assertEqual(p.returncode, 1)
-        start = p.stdout.index("{")
-        data = json.loads(p.stdout[start:])
+        data = json.loads(p.stdout)
         self.assertGreaterEqual(data["fails"], 3)
         self.assertEqual(data["stats"]["rows"], 7)
+
+    def test_repeated_cited_number_counts_100_percent_covered(self):
+        rows = f"| C1 | speedup | 37% | https://example.com/bench | primary | {TODAY} |\n"
+        article = "# D\n\n## S\n\nFirst run dropped 37%.\nSecond run also dropped 37%.\n"
+        stats, findings = cc.check(article, HEADER + rows)
+        self.assertEqual([f for f in findings if f["level"] == "FAIL"], [])
+        self.assertEqual(stats["numbers"], 2)
+        self.assertEqual(stats["covered"], 2)
 
     def test_list_numbers_shows_what_the_checker_can_see(self):
         p = self.run_cli("--article", "examples/claims-demo.md",
