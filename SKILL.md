@@ -80,7 +80,7 @@ python scripts/check_article.py draft.md --target 900 --json
 
 Add `--no-notes` when the user gave no real notes; it turns invented-experience phrases into hard failures. The script prints FIX items (must change) and CHECK items (look and decide). Fix every FIX item, judge each CHECK item, and re-run, up to 3 rounds.
 
-The checker catches: banned phrases, em dashes, list formatting, question openers, short punchy section endings, "not X but Y" patterns, uncontracted phrases, repeated sentence openers, length, risky absolute claims, section length variance, heading quality, passive voice ratio, opinion variety, and transition/announcing phrases.
+The checker catches: banned phrases, invisible Unicode or non-standard space characters, em dashes, list formatting, question openers, staged rhetorical reveals, short punchy section endings, "not X but Y" patterns, uncontracted phrases, repeated sentence openers, length, risky absolute claims, section length variance, heading quality, passive voice ratio, opinion variety, and transition/announcing phrases.
 
 It cannot judge whether the text is good, so finish with the self-review pass at the end of the voice guide.
 

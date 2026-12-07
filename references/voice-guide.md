@@ -61,8 +61,8 @@ Add a small personal comment or opinion in most sections, not every one. Vary th
 Machine models default to statistical averages that fit the widest range of topics. Real humans choose for one specific reader. Each of these 26 patterns (categorized from Wikipedia's *Signs of AI writing*) is a tell of generated prose:
 
 ### A. Staging Instead of Stating
-- **1. Not X but Y:** ("It's not just a feature, it's a shift." "Not about speed, but accuracy.") State the positive point directly without staging a contrast against an unmade claim.
-- **2. One-line closers and dramatic fragments:** ("Let that sink in." "Read that again." "That is the real win." "No aesthetic prior. No nostalgia.") Never pause on a claim just for drama.
+- **1. Not X but Y:** ("It's not just a feature, it's a shift." "It isn't about speed. It's about accuracy.") State the positive point directly without staging a contrast against an unmade claim.
+- **2. One-line closers and dramatic fragments:** ("Let that sink in." "Read that again." "That is the real win." "The result?" "No aesthetic prior. No nostalgia.") Never pause on a claim just for drama.
 - **3. Sayings that sound deep:** ("At its core, what really matters is..." "Efficiency becomes a trap...") Replace pseudo-philosophical aphorisms with the concrete technical claim.
 - **4. Staged run-up before the point:** ("Let's dive in", "Here's the thing", "Honestly?", "Let's be honest", "Now let's look at"). Delete the staging; state the fact.
 - **5. Arguing with no one:** ("I'm not saying documentation doesn't matter...", "Don't get me wrong...", "A tempting approach would be..."). Don't invent phantom objections unless responding to a widely held belief.
@@ -87,7 +87,7 @@ Machine models default to statistical averages that fit the widest range of topi
 ### D. Formatting by Rule
 - **19. Bold as decoration:** Bold labels at the start of paragraphs or random bold words for emphasis.
 - **20. Decorative metaphor headings:** Clever poetic titles instead of plain descriptive H2s.
-- **21. Typographic artifacts:** Curly quotation marks or inconsistent unicode dashes.
+- **21. Typographic and invisible artifacts:** Curly quotation marks, inconsistent unicode dashes, zero-width characters (`U+200B`, `U+2060`, `U+FEFF`, `U+E0000-U+E007F`), or non-breaking/thin spaces (`U+00A0`, `U+202F`).
 
 ### E. Leftovers and Meta-Talk
 - **22. Chat residue:** ("Certainly!", "I hope this helps!", "In this response...").

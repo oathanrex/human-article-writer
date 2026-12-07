@@ -21,6 +21,7 @@ import pathlib
 import re
 import statistics
 import sys
+import unicodedata
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -386,6 +387,11 @@ NOT_X_BUT_Y = [
         r"(?:it's|it is|they're|that's|but)\b",
         re.I,
     ),
+    re.compile(
+        r"\b(?:this|it)\s+(?:isn't|is not)\s+about\s+[^.!?\n]{1,60}[.!]\s+"
+        r"(?:it's|it is)\s+about\b",
+        re.I,
+    ),
     re.compile(r"\bnot only\b.{0,60}\bbut also\b", re.I),
     re.compile(r"\bno solo\b.{0,60}\bsino (?:también\b|que\b)", re.I),
     re.compile(r"\bnon seulement\b.{0,60}\bmais (?:aussi\b|encore\b)", re.I),
@@ -445,7 +451,7 @@ PASSIVE_VOICE = re.compile(
 )
 TRANSITION_ANNOUNCE = re.compile(
     r"\b(?:let's talk about|let's move on|now let's|moving on to|"
-    r"here's what you need|in this section|as mentioned|"
+    r"here's what you need|here'?s what (?:i|we) learned|in this section|as mentioned|"
     r"let us now|let's now|let's explore|let's look at|"
     r"let's discuss|without further ado|having said that|"
     r"hablemos de|en esta secci[oó]n|ahora veamos|"
@@ -549,6 +555,48 @@ EMBODIED_EMOTION = re.compile(
     r"blood ran cold|swallowed hard|knot in (?:my|his|her|their) stomach)\b",
     re.I,
 )
+STAGED_REVEAL = re.compile(
+    r"^\s*(?:the result|the best part|the kicker|the catch)\?\s*$",
+    re.I,
+)
+
+# Invisible characters and non-standard spaces introduced by copy-paste or models
+ALWAYS_SUSPICIOUS_CHARS = {
+    "\u00a0": "U+00A0 NBSP",
+    "\u00ad": "U+00AD soft hyphen",
+    "\u180e": "U+180E vowel separator",
+    "\u2002": "U+2002 en space",
+    "\u2003": "U+2003 em space",
+    "\u2007": "U+2007 figure space",
+    "\u2009": "U+2009 thin space",
+    "\u200b": "U+200B zero-width space",
+    "\u202f": "U+202F narrow NBSP",
+    "\u2060": "U+2060 word joiner",
+    "\u2063": "U+2063 invisible separator",
+    "\ufeff": "U+FEFF BOM/ZWNBSP",
+}
+JOINING_OR_RTL_LANGS = {"ar", "bn", "fa", "he", "hi", "ml", "mr", "ne", "pa", "si", "ta", "te", "ur"}
+SCRIPT_SAFE_CF = {"\u200c", "\u200d", "\u061c", "\u200e", "\u200f"}
+
+
+def find_invisible_artifacts(line, lang="en"):
+    """Return sorted labels for invisible format characters or non-standard spaces on a line."""
+    found = {}
+    for ch in line:
+        label = ALWAYS_SUSPICIOUS_CHARS.get(ch)
+        if label:
+            found[label] = found.get(label, 0) + 1
+            continue
+        code = ord(ch)
+        if 0xE0000 <= code <= 0xE007F:
+            found["U+E0000-U+E007F tag char"] = found.get("U+E0000-U+E007F tag char", 0) + 1
+            continue
+        if unicodedata.category(ch) == "Cf":
+            if lang in JOINING_OR_RTL_LANGS and ch in SCRIPT_SAFE_CF:
+                continue
+            key = f"U+{code:04X} format char"
+            found[key] = found.get(key, 0) + 1
+    return [f"{cnt}x {lbl}" for lbl, cnt in sorted(found.items())]
 
 
 def norm(s):
@@ -793,6 +841,9 @@ def main():
         for p, rx in soft_re:
             if rx.search(prose_line):
                 checks.append(f'line {i}: filler/corporate word "{p}" (rewrite unless it is really the right word)')
+        invis = find_invisible_artifacts(prose_line, lang)
+        if invis:
+            fixes.append(f"line {i}: invisible or non-standard characters ({', '.join(invis[:4])}), remove or replace with normal spaces")
         if "\u2014" in prose_line or re.search(r"\s\u2013\s", prose_line) or re.search(r"\s--\s", prose_line):
             fixes.append(f"line {i}: em dash or spaced dash, use a comma or full stop")
         if re.match(r"^\s*[-*+\u2022]\s+\S", line):
@@ -805,9 +856,11 @@ def main():
             fixes.append(f"line {i}: table row, produce tables separately")
         for m in RISKY_CLAIM.finditer(prose_line):
             checks.append(f'line {i}: absolute claim "{m.group(0)}", only keep it if the user verified it')
-        # Transition/announcing phrases
+        # Transition/announcing phrases and standalone staged reveals
         for m in TRANSITION_ANNOUNCE.finditer(prose_line):
             checks.append(f'line {i}: transition/announcing phrase "{m.group(0)}", just start the topic directly')
+        if STAGED_REVEAL.match(prose_line):
+            checks.append(f'line {i}: staged rhetorical reveal "{stripped}", answer it inline instead of staging a reveal')
 
     for i in deep:
         checks.append(f"line {i}: H3 or deeper heading, use H2 only")

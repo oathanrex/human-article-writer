@@ -126,6 +126,34 @@ class TestCheckerUnit(unittest.TestCase):
         m = check_article.ING_RIDERS.search(sample)
         self.assertIsNotNone(m)
 
+    def test_invisible_artifacts_detection_and_script_safety(self):
+        sample_en = "Normal\u200b word\u00a0here and\u200cjoiner\U000e0061."
+        hits_en = check_article.find_invisible_artifacts(sample_en, "en")
+        joined_en = ", ".join(hits_en)
+        self.assertIn("U+200B zero-width space", joined_en)
+        self.assertIn("U+00A0 NBSP", joined_en)
+        self.assertIn("U+200C format char", joined_en)
+        self.assertIn("U+E0000-U+E007F tag char", joined_en)
+
+        # ZWNJ/ZWJ must stay allowed for joining/Indic/RTL scripts while NBSP/ZWSP still flag
+        sample_hi = "क्\u200dष और शब्द\u200b यहाँ\u00a0है।"
+        hits_hi = check_article.find_invisible_artifacts(sample_hi, "hi")
+        joined_hi = ", ".join(hits_hi)
+        self.assertNotIn("200D", joined_hi)
+        self.assertIn("U+200B zero-width space", joined_hi)
+        self.assertIn("U+00A0 NBSP", joined_hi)
+
+    def test_extra_structural_tells_regexes(self):
+        not_about = "It isn't about speed. It's about trust."
+        self.assertTrue(any(rx.search(not_about) for rx in check_article.NOT_X_BUT_Y))
+
+        learned = "Here's what I learned from running the proxy overnight."
+        self.assertIsNotNone(check_article.TRANSITION_ANNOUNCE.search(learned))
+
+        self.assertIsNotNone(check_article.STAGED_REVEAL.match("The result?"))
+        self.assertIsNotNone(check_article.STAGED_REVEAL.match("  The catch? "))
+        self.assertIsNone(check_article.STAGED_REVEAL.match("What was the result? It ran fine."))
+
     def test_section_variance_check(self):
         # Identical section lengths should trigger variance warning
         uniform_sections = [
@@ -298,6 +326,32 @@ class TestCheckerIntegration(unittest.TestCase):
         ja_sample = "最初の文です。次の文です！最後の文です。"
         self.assertEqual(len(check_article.sentences(ja_sample)), 3)
 
+    def test_invisible_chars_and_staged_reveal_integration(self):
+        with tempfile.NamedTemporaryFile("w+", suffix=".md", delete=False, encoding="utf-8") as tf:
+            tf.write(
+                "# Test Title\n\n"
+                "I prefer plain tools that just open fast.\n\n"
+                "## First Section\n\n"
+                "Here is a hidden\u200b zero-width space and\u00a0NBSP.\n\n"
+                "The result?\n\n"
+                "It isn't about speed. It's about reliability.\n\n"
+                "```text\n"
+                "code\u200bblock\u00a0ignored\n"
+                "```\n"
+            )
+            temp_path = tf.name
+
+        try:
+            res = self.run_checker([temp_path, "--json"])
+            self.assertEqual(res.returncode, 1)
+            data = json.loads(res.stdout)
+            fix_lines = [f for f in data["fix"] if "invisible or non-standard characters" in f]
+            self.assertEqual(len(fix_lines), 1)
+            self.assertIn("line 7:", fix_lines[0])
+            self.assertTrue(any("staged rhetorical reveal" in c for c in data["check"]))
+            self.assertTrue(any("not X but Y" in c for c in data["check"]))
+        finally:
+            os.remove(temp_path)
 
 if __name__ == "__main__":
     unittest.main()
