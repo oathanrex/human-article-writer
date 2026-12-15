@@ -28,6 +28,17 @@ This repository gives AI coding assistants (Antigravity, Claude, ChatGPT, Cursor
 5. **Zero dependencies.** Standard-library Python only, 119 `unittest` tests, a pack audit and a regression benchmark, all enforced in CI.
 6. **Honest about its limits.** It is a style and honesty linter. It does not promise anything about third-party AI detectors, and the benchmark says exactly what it does and does not measure.
 
+### How it compares to prompt-only humanizer skills
+
+| Capability | Prompt-only humanizer skills | `human-article-writer` |
+|---|---|---|
+| **Enforcement** | Relies on LLM following `SKILL.md` instructions | **Skill + deterministic Python CLI** (`check_article.py`, `lint_hook.py`, pre-commit + CI) |
+| **Language coverage** | Typically English-only | **34 live language packs** (including Hindi/Hinglish, Arabic, Bengali, Spanish, etc.) |
+| **Number & source verification** | None (prose style rewrite only) | **Claims provenance gate** (`check_claims.py` blocks uncited numbers & secondary sources) |
+| **Specificity & stylometry** | Manual / qualitative review | **`check_stylometry.py`** + concrete-detail density & structure mode checks (`plain` vs `rich`) |
+| **SEO / site health** | None | **`site_audit.py`** (cannibalization & structural similarity checks) |
+| **Regression safety** | No prose benchmark gate | **119 `unittest` tests** + **31-sample benchmark gate** (Core F1 `1.0`, FP `0.0`) |
+
 ---
 
 ## Quick example
