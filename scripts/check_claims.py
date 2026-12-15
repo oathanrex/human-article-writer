@@ -51,20 +51,35 @@ FAIL, WARN, INFO = "FAIL", "WARN", "INFO"
 # numbers we care about: measured things, not years, list indices or headings
 NUM_PATTERNS = [
     (re.compile(r"\$\s?\d[\d,]*(?:\.\d+)?"), "money"),
+    (re.compile(r"[€£₹¥]\s?\d[\d,]*(?:\.\d+)?"), "money"),  # non-USD currencies
     (re.compile(r"\d+(?:\.\d+)?\s?%"), "percent"),
     (re.compile(r"\d+(?:\.\d+)?\s?(?:pp\b|percentage\s?points?)", re.I), "points"),
-    (re.compile(r"\b\d{3,}(?:,\d{3})*\s+[A-Za-z][A-Za-z-]*"), "count"),
+    (re.compile(r"\b\d{3,}(?:,\d{3})*\s+[A-Za-z][A-Za-z-]*"), "count"),  # 1,000+
+    (re.compile(r"\b\d+(?:\.\d+)?\s+(?:kb|mb|gb|tb|ms|ns|us|fps|rps|qps|hz|px)\b", re.I), "count"),  # small units
+    (re.compile(r"\b\d+(?:\.\d+)?x\b", re.I), "count"),  # multipliers like 3.4x, 2x
     (re.compile(r"\d+(?:\.\d+)?\s?-?\s?(?:SDs?|standard deviations?)\b", re.I), "sd"),
     (re.compile(r"\d+(?:\.\d+)?\s?(?:hours?|hrs?|minutes?|mins?|seconds?|secs?|ms|weeks?|days?)\b", re.I), "time"),
     (re.compile(r"\d[\d,]*\s?(?:words?|views?|clicks?|signups?|users?|people|lawyers|containers?|shots?)\b", re.I), "count"),
+    (re.compile(r"\bp\d{1,3}\b", re.I), "percent"),  # p99, p50, etc.
 ]
 YEAR = re.compile(r"^(?:19|20)\d\d$")
 DOI = re.compile(r"(?:doi:\s?|doi\.org/|https?://(?:dx\.)?doi\.org/)?10\.\d{4,9}/\S+", re.I)
 URL = re.compile(r"https?://\S+", re.I)
 
 
+_INLINE_CODE = re.compile(r"`[^`]+`")
+
+
 def extract_numbers(text):
-    """Return [(literal, kind, line_no)] for measured numbers outside code fences and frontmatter."""
+    """Return [(literal, kind, line_no)] for measured numbers outside code fences and frontmatter.
+
+    Inline backtick code (e.g. "sleep 300 seconds" in backticks) is stripped so
+    identifiers and command snippets don't trigger false-positive number matches.
+
+    The same number matching multiple patterns on the same line (e.g. "300 seconds"
+    matching both "count" and "time") is counted once to avoid double-counting.
+    The same number appearing on different lines is counted separately.
+    """
     out = []
     lines = text.splitlines()
     start_idx = 0
@@ -90,11 +105,20 @@ def extract_numbers(text):
             continue
         if in_code or line.lstrip().startswith("#"):
             continue
+        # Strip inline code so backtick-enclosed text isn't scanned for numbers
+        prose_line = _INLINE_CODE.sub("", line)
+        # Track normalized numbers already matched on THIS line to avoid double-counting
+        # (e.g. "300 seconds" matching both "count" and "time" patterns)
+        line_seen = set()
         for pat, kind in NUM_PATTERNS:
-            for m in pat.finditer(line):
+            for m in pat.finditer(prose_line):
                 lit = m.group(0).strip()
                 if YEAR.match(lit.replace("%", "").strip()):
                     continue
+                key = (norm_number(lit), kind)
+                if key in line_seen:
+                    continue
+                line_seen.add(key)
                 out.append((lit, kind, i))
     return out
 

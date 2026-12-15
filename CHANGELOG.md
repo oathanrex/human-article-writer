@@ -1,26 +1,51 @@
 # Changelog
 
-## Unreleased
+All notable changes to this project are documented in this file.
 
-**Added**
-- **`scripts/check_claims.py` — the provenance gate.** A style linter cannot tell a writer who
-  read the paper from a writer who read an AI summary of a book about the paper. This can. Each
-  draft gets a claims table (`id · claim · value · source · type · verified`), and a number may
-  only come from `own` or `primary`. `secondary` and `book-summary` are fine for framing and a
-  FAIL for any number. Exit 1 on the first broken claim.
-- **`docs/CLAIMS.md`** — the five source types, the four rules, and what the tool deliberately
-  does not do (it will not open the DOI for you, and it cannot see plagiarism).
-- **`examples/claims-demo.md`** (+ `.claims.md`) — the passing case: every number points at a DOI
-  or at a file in this repo.
-- **`examples/failing-secondary-source.md`** (+ `.claims.md`) — the failing case: the same shape
-  of draft, sourced from notebook notes on a book. 6 FAIL rows, `exit 1`, and it is the reason
-  this tool exists.
-- **`tests/test_claims.py`** — 18 tests, one per rule, plus CLI-level exit-code tests for both
-  bundled examples.
-- **CI job `claims`** — asserts the clean example passes, the failing example exits 1 with both
-  expected messages, and the rule tests pass.
+## [2.5.1] - 2026-12-08
 
-All notable changes to this project will be documented in this file.
+### Fixed
+- **Devanagari (and other Indic) phrases silently never matched.** `phrase_regex()` wrapped every phrase in `\b`, but Python's `\w` does not match combining marks, so any phrase ending in an anusvara or vowel sign ("इस लेख में", "आइए जानते हैं", "यह कहना गलत नहीं होगा") was dead. Phrases in Devanagari through Sinhala now use explicit lookarounds. Bengali and the other Indic packs benefit too.
+- **`--lang hi` ignored the English lists** although the pack header said they were loaded as a base. Hindi/Hinglish now merges the English hard and soft lists (`BASE_EN_LANGS`). Other languages are unchanged.
+- **Everyday Hinglish was a hard FIX.** "sabse pehle" is no longer banned, and "ant mein", "aakhir mein", "beshak", "koi shak nahi" moved from hard to soft, so natural writing is not blocked.
+- **Precomposed and decomposed nukta forms (ज़ vs ज + ़) now match each other**: phrases and lines are NFC-normalized before matching.
+
+### Changed
+- **Hindi pack rewritten**: 57 hard and 42 soft entries (was 22 and 16), covering the Devanagari AI openers and templates the old pack missed ("आज के डिजिटल युग में", "यह कहना गलत नहीं होगा", "सफलता की कुंजी", "महत्वपूर्ण भूमिका निभाता है" and similar) next to the romanized forms.
+
+### Added
+- `tests/test_hindi.py`: 18 tests for the fixes above. The suite is 119 tests.
+
+### Not changed
+- The three-item-list check (`THREE_LIST`) still uses `\w{3,15}` and does not see Devanagari words that contain combining marks. Known limitation.
+
+## [2.5.0] - 2026-12-08
+
+### Fixed
+- **19 of 34 language packs were dead.** Packs written as `phrase | alternative` lines (bn, cs, da, el, fa, fi, he, hu, id, ms, no, ro, sv, sw, th, tl, uk, ur, vi) had no `[hard]` header, and the loader silently dropped every line. They now load, and `scripts/audit_packs.py` plus a CI job make sure a pack can never go dead again.
+- **Benchmark scored raw LLM text as "passed".** `run_benchmark.py` discarded the checker's output whenever it exited 1 (which it does on any FIX item) and fell back to a default. It now parses stdout for exit codes 0 and 1 and treats anything else as an error, never as a verdict. Precision and recall used the same formula; they are now computed separately.
+- **False positives on ordinary words.** `unlock`, `navigate`, `landscape`, `journey`, `overall` and `robust` are legitimate in technical writing ("biometric unlock", "navigate to Settings"). They moved from hard failures to CHECK items, and the AI-specific phrases built on them ("unlock the power", "ever-evolving landscape", "embark on a journey") stay hard.
+- **Oversized de/fr/zh packs flagged normal idioms** ("dans la lune", "faire d'une pierre deux coups") and common words ("pleinement"). Trimmed to AI tells only, with the real tells restored ("pierre angulaire", "catalyseur", "Eckpfeiler", "Katalysator", "抓手", "打法", and similar).
+- **Pre-commit claims hook never worked** (it looked for `X.claims.claims.md`). Replaced by `scripts/claims_hook.py`.
+- **Three CLI flags did nothing** (`--voice-profile`, `--domain`, `--claims-gate`). The first two are removed. `--claims-gate` is now implemented.
+- **`pip install .` produced a CLI with no phrase lists.** The `references/` packs now ship as a sibling package, and CI installs the wheel and runs the entry point.
+- SARIF output carried a hard-coded version. It now reads `__version__`, and a test keeps SKILL.md, pyproject, `scripts/__init__.py`, the checker and this file in sync.
+- `SKILL.md` frontmatter now follows the Agent Skills shape (string `compatibility`, string `allowed-tools`, flat `metadata`), and a test enforces it. The duplicate lowercase `skill.md` under `.agents/` is gone.
+
+### Added
+- **`--structure rich`.** Plain mode stays the default. Rich mode allows lists, bold, tables, H3 and a closing section when the user asked for them, while banned phrases, em dashes, invisible characters and invented experience stay blocked.
+- **`--claims-gate`.** One command runs the style check and the provenance check, and a missing sidecar is a FIX when the article contains measured numbers.
+- **Specificity checks (English).** `generic claim` flags filler such as "every team should consider it" and "a small change with a large payoff". `low specificity` flags articles where fewer than a quarter of sentences carry a number, command, file, proper name or first-hand observation. These are CHECK items.
+- **`scripts/audit_packs.py`**, **`scripts/claims_hook.py`**, **`scripts/lint_hook.py`**, `--version`, and a `[project.scripts]` entry point.
+- **Benchmark corpus of 31 samples** (8 human, 8 raw LLM, 8 skill-assisted, 7 adversarial), a regression gate (`--check`), and honest reporting: the adversarial set includes samples the checker is known to miss, and the results file says so. See `benchmarks/README.md`.
+- **`tests/test_v25.py`**: 41 tests covering all of the above. The suite is 101 tests.
+- Python 3.8 to 3.13 in CI (vermin confirms the code needs 3.7).
+
+### Changed
+- `SKILL.md` rewritten: structure profiles (plain and rich), concrete-anchor rule, one combined check command, a bounded 3-round loop, a Humanize workflow, an honest Languages section, and an explicit "what this skill does not do". The description is now written to trigger reliably.
+- README no longer calls the non-English packs "curated native" lists. English is the deepest (45 hard, 34 soft); the rest are starter lists.
+- pre-commit runs flake8 for real errors only and drops black, which the codebase was never formatted with.
+- Added `check_claims.py` provenance gate, `docs/CLAIMS.md`, the two claims examples and `tests/test_claims.py` (previously listed as Unreleased).
 
 ## [2.4.1] - 2026-11-23
 

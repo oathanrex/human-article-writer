@@ -1,0 +1,29 @@
+# Codex Agent Skills configuration for human-article-writer
+# See: https://agentskills.io (open SKILL.md standard)
+
+skills:
+  - name: human-article-writer
+    path: SKILL.md
+    description: Write, rewrite, expand, outline or humanize blog posts, SEO articles, how-to guides and technical prose in a natural, specific, human voice, with no AI cliches and no invented first-hand experience.
+    commands:
+      - name: check_article
+        command: python scripts/check_article.py {file} --claims-gate --json
+        description: Style lint plus provenance gate (add --lang CODE, --tool NAME, --no-notes or --structure rich as needed)
+      - name: check_claims
+        command: python scripts/check_claims.py --article {article} --claims {claims}
+        description: Verify number provenance for a draft
+      - name: check_stylometry
+        command: python scripts/check_stylometry.py {file} --json
+        description: Rhythm diagnostics (informational)
+      - name: site_audit
+        command: python scripts/site_audit.py --profile {profile} --articles {articles}
+        description: Keyword cannibalization and structural similarity across a site
+      - name: audit_packs
+        command: python scripts/audit_packs.py
+        description: Check that every language pack loads phrases and has no duplicates
+      - name: benchmark
+        command: python scripts/run_benchmark.py --check
+        description: Regression benchmark for the checker
+
+default_language: en
+output_format: markdown

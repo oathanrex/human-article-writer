@@ -1,0 +1,46 @@
+# Install: pip install pre-commit && pre-commit install
+# Run everywhere: pre-commit run --all-files
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: trailing-whitespace
+        exclude: ^(benchmarks/fixtures|examples)/
+      - id: end-of-file-fixer
+      - id: mixed-line-ending
+      - id: check-yaml
+      - id: check-toml
+      - id: check-json
+      - id: check-ast
+      - id: check-merge-conflict
+      - id: check-added-large-files
+
+  - repo: https://github.com/pycqa/flake8
+    rev: 7.1.1
+    hooks:
+      - id: flake8
+        # real errors only (syntax, undefined names, unused imports); style width is not enforced
+        args: ["--select=E9,F,W6"]
+        files: \.py$
+
+  - repo: local
+    hooks:
+      - id: check-article
+        name: bundled examples stay clean (check_article.py)
+        entry: python scripts/lint_hook.py
+        language: system
+        files: ^examples/.*\.md$
+        pass_filenames: true
+      - id: check-claims
+        name: check_claims.py provenance gate (articles that have a .claims.md sidecar)
+        entry: python scripts/claims_hook.py
+        language: system
+        files: ^examples/.*\.md$
+        exclude: ^examples/(failing-secondary-source)\.md$
+        pass_filenames: true
+      - id: audit-packs
+        name: language packs stay live and duplicate-free
+        entry: python scripts/audit_packs.py
+        language: system
+        files: ^references/banned-phrases.*\.txt$
+        pass_filenames: false

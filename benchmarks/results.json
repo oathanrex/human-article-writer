@@ -1,0 +1,2395 @@
+{
+  "note": "Hand-written regression corpus. Measures this checker only, not third-party AI detectors.",
+  "metrics": {
+    "counts": {
+      "adversarial": 7,
+      "human": 8,
+      "raw_llm": 8,
+      "skill_assisted": 8
+    },
+    "true_positives": 8,
+    "false_negatives": 0,
+    "false_positives": 0,
+    "true_negatives": 16,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "false_positive_rate": 0.0,
+    "skill_assisted_pass_rate": 1.0,
+    "raw_llm_pass_rate": 0.0,
+    "skill_improvement_over_raw": 1.0,
+    "adversarial_total": 7,
+    "adversarial_flagged_by_fix": 0,
+    "adversarial_flagged_incl_specificity": 5,
+    "adversarial_recall_fix_only": 0.0,
+    "adversarial_recall_with_specificity": 0.714,
+    "errors": [],
+    "misclassified": []
+  },
+  "categories": {
+    "adversarial": [
+      {
+        "file": "adv-01.md",
+        "checker": {
+          "file": "benchmarks\\fixtures\\adversarial\\adv-01.md",
+          "stats": {
+            "words": 146,
+            "target": null,
+            "mode": "content-driven",
+            "sections": 2,
+            "avg_sentence_length": 12.2,
+            "short_sentence_ratio": 0.08,
+            "gonna_kinda": 0,
+            "language": "en"
+          },
+          "fix": [],
+          "check": [
+            "length: 146 words, brief for a full article (aim for substantive technical coverage)",
+            "only 8% of sentences are 8 words or fewer, add more short ones",
+            "low sentence length spread (11 words delta between longest and shortest), alternate punchy and unfolded sentences",
+            "75% of sentences are clustered in the 10-20 word mid-band, break rhythm with shorter and longer counterweights",
+            "4 uncontracted phrases vs 0 contractions (e.g. it is, that is), use more contractions",
+            "2 of 2 sections lack a personal perspective, add a small observation to most sections",
+            "possible list of three: \"simple, reliable and effective\" (ignore if they are nouns or steps)",
+            "generic claim: \"usually see a noticeable improvement\" (name who, what, or how much, or cut it)",
+            "generic claim: \"small change with a large payoff\" (name who, what, or how much, or cut it)",
+            "generic claim: \"It is a powerful technique that every team should consider\" (name who, what, or how much, or cut it)",
+            "low specificity: only 0% of sentences contain a concrete detail (a number, command, file, proper name, or first-hand observation), add real specifics"
+          ],
+          "info": [],
+          "passed": true
+        },
+        "stylometry": {
+          "total_words": 146,
+          "total_sentences": 12,
+          "total_paragraphs": 3,
+          "adjacent_sentence_delta": {
+            "mean_delta": 4.09,
+            "std_delta": 3.59,
+            "min_delta": 0,
+            "max_delta": 9,
+            "uniform_delta_ratio": 0.4545
+          },
+          "paragraph_burstiness_cv": {
+            "mean_cv": 0.318,
+            "min_cv": 0.3083,
+            "max_cv": 0.3277,
+            "low_cv_paragraphs": 0
+          },
+          "paragraph_cv_details": [
+            {
+              "paragraph": 2,
+              "sentences": 8,
+              "mean_sentence_len": 11.5,
+              "cv": 0.3083
+            },
+            {
+              "paragraph": 3,
+              "sentences": 3,
+              "mean_sentence_len": 12.33,
+              "cv": 0.3277
+            }
+          ],
+          "hedge_density_per_100_words": 2.74,
+          "lexical_ttr": 0.6849,
+          "bigram_repetition": 0.0207,
+          "trigram_repetition": 0.0069,
+          "semicolons_per_1000_words": 0.0,
+          "mid_sentence_colons_per_1000_words": 0.0,
+          "paragraph_ending_restatements": [],
+          "transition_phrase_count": 0
+        }
+      },
+      {
+        "file": "adv-02.md",
+        "checker": {
+          "file": "benchmarks\\fixtures\\adversarial\\adv-02.md",
+          "stats": {
+            "words": 107,
+            "target": null,
+            "mode": "content-driven",
+            "sections": 2,
+            "avg_sentence_length": 9.7,
+            "short_sentence_ratio": 0.18,
+            "gonna_kinda": 0,
+            "language": "en"
+          },
+          "fix": [],
+          "check": [
+            "length: 107 words, brief for a full article (aim for substantive technical coverage)",
+            "only 18% of sentences are 8 words or fewer, add more short ones",
+            "low sentence length spread (6 words delta between longest and shortest), alternate punchy and unfolded sentences",
+            "2 of 2 sections lack a personal perspective, add a small observation to most sections",
+            "generic claim: \"every organization should build early\" (name who, what, or how much, or cut it)",
+            "generic claim: \"most companies should adopt\" (name who, what, or how much, or cut it)",
+            "low specificity: only 0% of sentences contain a concrete detail (a number, command, file, proper name, or first-hand observation), add real specifics"
+          ],
+          "info": [],
+          "passed": true
+        },
+        "stylometry": {
+          "total_words": 107,
+          "total_sentences": 11,
+          "total_paragraphs": 3,
+          "adjacent_sentence_delta": {
+            "mean_delta": 2,
+            "std_delta": 1.49,
+            "min_delta": 0,
+            "max_delta": 4,
+            "uniform_delta_ratio": 0.7
+          },
+          "paragraph_burstiness_cv": {
+            "mean_cv": 0.1643,
+            "min_cv": 0.0703,
+            "max_cv": 0.2582,
+            "low_cv_paragraphs": 2
+          },
+          "paragraph_cv_details": [
+            {
+              "paragraph": 2,
+              "sentences": 6,
+              "mean_sentence_len": 9,
+              "cv": 0.0703
+            },
+            {
+              "paragraph": 3,
+              "sentences": 4,
+              "mean_sentence_len": 10,
+              "cv": 0.2582
+            }
+          ],
+          "hedge_density_per_100_words": 2.8,
+          "lexical_ttr": 0.8131,
+          "bigram_repetition": 0.0189,
+          "trigram_repetition": 0.0,
+          "semicolons_per_1000_words": 0.0,
+          "mid_sentence_colons_per_1000_words": 0.0,
+          "paragraph_ending_restatements": [],
+          "transition_phrase_count": 0
+        }
+      },
+      {
+        "file": "adv-03.md",
+        "checker": {
+          "file": "benchmarks\\fixtures\\adversarial\\adv-03.md",
+          "stats": {
+            "words": 102,
+            "target": null,
+            "mode": "content-driven",
+            "sections": 2,
+            "avg_sentence_length": 10.2,
+            "short_sentence_ratio": 0.1,
+            "gonna_kinda": 0,
+            "language": "en"
+          },
+          "fix": [],
+          "check": [
+            "length: 102 words, brief for a full article (aim for substantive technical coverage)",
+            "only 10% of sentences are 8 words or fewer, add more short ones",
+            "low sentence length spread (10 words delta between longest and shortest), alternate punchy and unfolded sentences",
+            "2 of 2 sections lack a personal perspective, add a small observation to most sections",
+            "generic claim: \"It is a valuable practice that every household should follow\" (name who, what, or how much, or cut it)",
+            "generic claim: \"It is an effective strategy that most people should consider\" (name who, what, or how much, or cut it)",
+            "low specificity: only 0% of sentences contain a concrete detail (a number, command, file, proper name, or first-hand observation), add real specifics"
+          ],
+          "info": [],
+          "passed": true
+        },
+        "stylometry": {
+          "total_words": 102,
+          "total_sentences": 10,
+          "total_paragraphs": 3,
+          "adjacent_sentence_delta": {
+            "mean_delta": 1.78,
+            "std_delta": 2.54,
+            "min_delta": 0,
+            "max_delta": 8,
+            "uniform_delta_ratio": 0.7778
+          },
+          "paragraph_burstiness_cv": {
+            "mean_cv": 0.1208,
+            "min_cv": 0.0571,
+            "max_cv": 0.1846,
+            "low_cv_paragraphs": 2
+          },
+          "paragraph_cv_details": [
+            {
+              "paragraph": 2,
+              "sentences": 5,
+              "mean_sentence_len": 9.6,
+              "cv": 0.0571
+            },
+            {
+              "paragraph": 3,
+              "sentences": 4,
+              "mean_sentence_len": 9.25,
+              "cv": 0.1846
+            }
+          ],
+          "hedge_density_per_100_words": 0.98,
+          "lexical_ttr": 0.7353,
+          "bigram_repetition": 0.0198,
+          "trigram_repetition": 0.0,
+          "semicolons_per_1000_words": 0.0,
+          "mid_sentence_colons_per_1000_words": 0.0,
+          "paragraph_ending_restatements": [],
+          "transition_phrase_count": 0
+        }
+      },
+      {
+        "file": "adv-04.md",
+        "checker": {
+          "file": "benchmarks\\fixtures\\adversarial\\adv-04.md",
+          "stats": {
+            "words": 99,
+            "target": null,
+            "mode": "content-driven",
+            "sections": 2,
+            "avg_sentence_length": 9.9,
+            "short_sentence_ratio": 0.3,
+            "gonna_kinda": 0,
+            "language": "en"
+          },
+          "fix": [],
+          "check": [
+            "line 5: filler/corporate word \"overall\" (rewrite unless it is really the right word)",
+            "length: 99 words, brief for a full article (aim for substantive technical coverage)",
+            "low sentence length spread (11 words delta between longest and shortest), alternate punchy and unfolded sentences",
+            "2 of 2 sections lack a personal perspective, add a small observation to most sections",
+            "possible list of three: \"focus, mood and overall\" (ignore if they are nouns or steps)",
+            "possible list of three: \"cool, dark and quiet\" (ignore if they are nouns or steps)",
+            "generic claim: \"It is a simple habit with a large payoff\" (name who, what, or how much, or cut it)",
+            "generic claim: \"Most people should aim to make it a priority\" (name who, what, or how much, or cut it)",
+            "low specificity: only 10% of sentences contain a concrete detail (a number, command, file, proper name, or first-hand observation), add real specifics"
+          ],
+          "info": [],
+          "passed": true
+        },
+        "stylometry": {
+          "total_words": 99,
+          "total_sentences": 10,
+          "total_paragraphs": 3,
+          "adjacent_sentence_delta": {
+            "mean_delta": 2.56,
+            "std_delta": 3.32,
+            "min_delta": 0,
+            "max_delta": 10,
+            "uniform_delta_ratio": 0.6667
+          },
+          "paragraph_burstiness_cv": {
+            "mean_cv": 0.1596,
+            "min_cv": 0.1161,
+            "max_cv": 0.2031,
+            "low_cv_paragraphs": 2
+          },
+          "paragraph_cv_details": [
+            {
+              "paragraph": 2,
+              "sentences": 5,
+              "mean_sentence_len": 9.6,
+              "cv": 0.2031
+            },
+            {
+              "paragraph": 3,
+              "sentences": 4,
+              "mean_sentence_len": 8.25,
+              "cv": 0.1161
+            }
+          ],
+          "hedge_density_per_100_words": 3.03,
+          "lexical_ttr": 0.7576,
+          "bigram_repetition": 0.0204,
+          "trigram_repetition": 0.0103,
+          "semicolons_per_1000_words": 0.0,
+          "mid_sentence_colons_per_1000_words": 0.0,
+          "paragraph_ending_restatements": [],
+          "transition_phrase_count": 0
+        }
+      },
+      {
+        "file": "adv-05.md",
+        "checker": {
+          "file": "benchmarks\\fixtures\\adversarial\\adv-05.md",
+          "stats": {
+            "words": 83,
+            "target": null,
+            "mode": "content-driven",
+            "sections": 2,
+            "avg_sentence_length": 9.2,
+            "short_sentence_ratio": 0.44,
+            "gonna_kinda": 0,
+            "language": "en"
+          },
+          "fix": [],
+          "check": [
+            "length: 83 words, brief for a full article (aim for substantive technical coverage)",
+            "2 of 2 sections lack a personal perspective, add a small observation to most sections",
+            "possible list of three: \"Reading, listening and writing\" (ignore if they are nouns or steps)",
+            "low specificity: only 0% of sentences contain a concrete detail (a number, command, file, proper name, or first-hand observation), add real specifics"
+          ],
+          "info": [],
+          "passed": true
+        },
+        "stylometry": {
+          "total_words": 83,
+          "total_sentences": 9,
+          "total_paragraphs": 3,
+          "adjacent_sentence_delta": {
+            "mean_delta": 2.12,
+            "std_delta": 2.85,
+            "min_delta": 0,
+            "max_delta": 9,
+            "uniform_delta_ratio": 0.875
+          },
+          "paragraph_burstiness_cv": {
+            "mean_cv": 0.134,
+            "min_cv": 0.1161,
+            "max_cv": 0.1519,
+            "low_cv_paragraphs": 2
+          },
+          "paragraph_cv_details": [
+            {
+              "paragraph": 2,
+              "sentences": 4,
+              "mean_sentence_len": 8.25,
+              "cv": 0.1161
+            },
+            {
+              "paragraph": 3,
+              "sentences": 4,
+              "mean_sentence_len": 8.5,
+              "cv": 0.1519
+            }
+          ],
+          "hedge_density_per_100_words": 1.2,
+          "lexical_ttr": 0.8313,
+          "bigram_repetition": 0.0244,
+          "trigram_repetition": 0.0,
+          "semicolons_per_1000_words": 0.0,
+          "mid_sentence_colons_per_1000_words": 0.0,
+          "paragraph_ending_restatements": [],
+          "transition_phrase_count": 0
+        }
+      },
+      {
+        "file": "adv-06.md",
+        "checker": {
+          "file": "benchmarks\\fixtures\\adversarial\\adv-06.md",
+          "stats": {
+            "words": 91,
+            "target": null,
+            "mode": "content-driven",
+            "sections": 2,
+            "avg_sentence_length": 8.3,
+            "short_sentence_ratio": 0.82,
+            "gonna_kinda": 0,
+            "language": "en"
+          },
+          "fix": [],
+          "check": [
+            "length: 91 words, brief for a full article (aim for substantive technical coverage)",
+            "low sentence length spread (10 words delta between longest and shortest), alternate punchy and unfolded sentences",
+            "2 of 2 sections lack a personal perspective, add a small observation to most sections",
+            "possible list of three: \"features, support and cost\" (ignore if they are nouns or steps)"
+          ],
+          "info": [],
+          "passed": true
+        },
+        "stylometry": {
+          "total_words": 91,
+          "total_sentences": 11,
+          "total_paragraphs": 3,
+          "adjacent_sentence_delta": {
+            "mean_delta": 2.1,
+            "std_delta": 1.79,
+            "min_delta": 0,
+            "max_delta": 6,
+            "uniform_delta_ratio": 0.6
+          },
+          "paragraph_burstiness_cv": {
+            "mean_cv": 0.2193,
+            "min_cv": 0.1321,
+            "max_cv": 0.3066,
+            "low_cv_paragraphs": 1
+          },
+          "paragraph_cv_details": [
+            {
+              "paragraph": 2,
+              "sentences": 6,
+              "mean_sentence_len": 7.83,
+              "cv": 0.3066
+            },
+            {
+              "paragraph": 3,
+              "sentences": 4,
+              "mean_sentence_len": 7.25,
+              "cv": 0.1321
+            }
+          ],
+          "hedge_density_per_100_words": 1.1,
+          "lexical_ttr": 0.8681,
+          "bigram_repetition": 0.0111,
+          "trigram_repetition": 0.0,
+          "semicolons_per_1000_words": 0.0,
+          "mid_sentence_colons_per_1000_words": 0.0,
+          "paragraph_ending_restatements": [],
+          "transition_phrase_count": 0
+        }
+      },
+      {
+        "file": "adv-07.md",
+        "checker": {
+          "file": "benchmarks\\fixtures\\adversarial\\adv-07.md",
+          "stats": {
+            "words": 93,
+            "target": null,
+            "mode": "content-driven",
+            "sections": 2,
+            "avg_sentence_length": 9.3,
+            "short_sentence_ratio": 0.5,
+            "gonna_kinda": 0,
+            "language": "en"
+          },
+          "fix": [],
+          "check": [
+            "length: 93 words, brief for a full article (aim for substantive technical coverage)",
+            "low sentence length spread (10 words delta between longest and shortest), alternate punchy and unfolded sentences",
+            "2 of 2 sections lack a personal perspective, add a small observation to most sections",
+            "possible list of three: \"range, price and charging\" (ignore if they are nouns or steps)"
+          ],
+          "info": [],
+          "passed": true
+        },
+        "stylometry": {
+          "total_words": 93,
+          "total_sentences": 10,
+          "total_paragraphs": 3,
+          "adjacent_sentence_delta": {
+            "mean_delta": 2.67,
+            "std_delta": 1.22,
+            "min_delta": 1,
+            "max_delta": 4,
+            "uniform_delta_ratio": 0.4444
+          },
+          "paragraph_burstiness_cv": {
+            "mean_cv": 0.2147,
+            "min_cv": 0.2091,
+            "max_cv": 0.2204,
+            "low_cv_paragraphs": 2
+          },
+          "paragraph_cv_details": [
+            {
+              "paragraph": 2,
+              "sentences": 5,
+              "mean_sentence_len": 9.2,
+              "cv": 0.2091
+            },
+            {
+              "paragraph": 3,
+              "sentences": 4,
+              "mean_sentence_len": 7.75,
+              "cv": 0.2204
+            }
+          ],
+          "hedge_density_per_100_words": 2.15,
+          "lexical_ttr": 0.8495,
+          "bigram_repetition": 0.0,
+          "trigram_repetition": 0.0,
+          "semicolons_per_1000_words": 0.0,
+          "mid_sentence_colons_per_1000_words": 0.0,
+          "paragraph_ending_restatements": [],
+          "transition_phrase_count": 0
+        }
+      }
+    ],
+    "human": [
+      {
+        "file": "human-01.md",
+        "checker": {
+          "file": "benchmarks\\fixtures\\human\\human-01.md",
+          "stats": {
+            "words": 231,
+            "target": null,
+            "mode": "content-driven",
+            "sections": 4,
+            "avg_sentence_length": 11.6,
+            "short_sentence_ratio": 0.25,
+            "gonna_kinda": 0,
+            "language": "en"
+          },
+          "fix": [],
+          "check": [
+            "length: 231 words, brief for a full article (aim for substantive technical coverage)"
+          ],
+          "info": [
+            "specific numbers: 1 gb, 40 seconds, 85 mb (confirm they match the user's notes or outline)"
+          ],
+          "passed": true
+        },
+        "stylometry": {
+          "total_words": 231,
+          "total_sentences": 20,
+          "total_paragraphs": 6,
+          "adjacent_sentence_delta": {
+            "mean_delta": 5.32,
+            "std_delta": 3.77,
+            "min_delta": 0,
+            "max_delta": 13,
+            "uniform_delta_ratio": 0.3684
+          },
+          "paragraph_burstiness_cv": {
+            "mean_cv": 0.3325,
+            "min_cv": 0.0429,
+            "max_cv": 0.5099,
+            "low_cv_paragraphs": 2
+          },
+          "paragraph_cv_details": [
+            {
+              "paragraph": 1,
+              "sentences": 2,
+              "mean_sentence_len": 16.5,
+              "cv": 0.0429
+            },
+            {
+              "paragraph": 2,
+              "sentences": 6,
+              "mean_sentence_len": 9.33,
+              "cv": 0.4478
+            },
+            {
+              "paragraph": 4,
+              "sentences": 5,
+              "mean_sentence_len": 10,
+              "cv": 0.5099
+            },
+            {
+              "paragraph": 5,
+              "sentences": 3,
+              "mean_sentence_len": 12.33,
+              "cv": 0.1872
+            },
+            {
+              "paragraph": 6,
+              "sentences": 3,
+              "mean_sentence_len": 14.33,
+              "cv": 0.4749
+            }
+          ],
+          "hedge_density_per_100_words": 2.16,
+          "lexical_ttr": 0.697,
+          "bigram_repetition": 0.0174,
+          "trigram_repetition": 0.0044,
+          "semicolons_per_1000_words": 0.0,
+          "mid_sentence_colons_per_1000_words": 0.0,
+          "paragraph_ending_restatements": [],
+          "transition_phrase_count": 0
+        }
+      },
+      {
+        "file": "human-02.md",
+        "checker": {
+          "file": "benchmarks\\fixtures\\human\\human-02.md",
+          "stats": {
+            "words": 124,
+            "target": null,
+            "mode": "content-driven",
+            "sections": 2,
+            "avg_sentence_length": 15.5,
+            "short_sentence_ratio": 0.12,
+            "gonna_kinda": 0,
+            "language": "en"
+          },
+          "fix": [],
+          "check": [
+            "line 7: section \"What rebase actually does\" ends on a very short line (\"That's the whole mystery.\"), check it is not a punchy wrap-up",
+            "length: 124 words, brief for a full article (aim for substantive technical coverage)",
+            "only 12% of sentences are 8 words or fewer, add more short ones"
+          ],
+          "info": [],
+          "passed": true
+        },
+        "stylometry": {
+          "total_words": 124,
+          "total_sentences": 8,
+          "total_paragraphs": 3,
+          "adjacent_sentence_delta": {
+            "mean_delta": 6.29,
+            "std_delta": 5.5,
+            "min_delta": 2,
+            "max_delta": 18,
+            "uniform_delta_ratio": 0.1429
+          },
+          "paragraph_burstiness_cv": {
+            "mean_cv": 0.3738,
+            "min_cv": 0.0884,
+            "max_cv": 0.6429,
+            "low_cv_paragraphs": 1
+          },
+          "paragraph_cv_details": [
+            {
+              "paragraph": 1,
+              "sentences": 2,
+              "mean_sentence_len": 16,
+              "cv": 0.0884
+            },
+            {
+              "paragraph": 2,
+              "sentences": 3,
+              "mean_sentence_len": 15,
+              "cv": 0.6429
+            },
+            {
+              "paragraph": 3,
+              "sentences": 3,
+              "mean_sentence_len": 15.67,
+              "cv": 0.39
+            }
+          ],
+          "hedge_density_per_100_words": 1.61,
+          "lexical_ttr": 0.7339,
+          "bigram_repetition": 0.0081,
+          "trigram_repetition": 0.0,
+          "semicolons_per_1000_words": 0.0,
+          "mid_sentence_colons_per_1000_words": 0.0,
+          "paragraph_ending_restatements": [],
+          "transition_phrase_count": 0
+        }
+      },
+      {
+        "file": "human-03.md",
+        "checker": {
+          "file": "benchmarks\\fixtures\\human\\human-03.md",
+          "stats": {
+            "words": 93,
+            "target": null,
+            "mode": "content-driven",
+            "sections": 2,
+            "avg_sentence_length": 13.3,
+            "short_sentence_ratio": 0.14,
+            "gonna_kinda": 0,
+            "language": "en"
+          },
+          "fix": [],
+          "check": [
+            "length: 93 words, brief for a full article (aim for substantive technical coverage)",
+            "only 14% of sentences are 8 words or fewer, add more short ones"
+          ],
+          "info": [],
+          "passed": true
+        },
+        "stylometry": {
+          "total_words": 93,
+          "total_sentences": 7,
+          "total_paragraphs": 3,
+          "adjacent_sentence_delta": {
+            "mean_delta": 5,
+            "std_delta": 2.97,
+            "min_delta": 0,
+            "max_delta": 8,
+            "uniform_delta_ratio": 0.1667
+          },
+          "paragraph_burstiness_cv": {
+            "mean_cv": 0.2966,
+            "min_cv": 0.2143,
+            "max_cv": 0.3789,
+            "low_cv_paragraphs": 1
+          },
+          "paragraph_cv_details": [
+            {
+              "paragraph": 2,
+              "sentences": 3,
+              "mean_sentence_len": 10.67,
+              "cv": 0.3789
+            },
+            {
+              "paragraph": 3,
+              "sentences": 3,
+              "mean_sentence_len": 14,
+              "cv": 0.2143
+            }
+          ],
+          "hedge_density_per_100_words": 2.15,
+          "lexical_ttr": 0.8172,
+          "bigram_repetition": 0.0326,
+          "trigram_repetition": 0.0,
+          "semicolons_per_1000_words": 0.0,
+          "mid_sentence_colons_per_1000_words": 0.0,
+          "paragraph_ending_restatements": [],
+          "transition_phrase_count": 0
+        }
+      },
+      {
+        "file": "human-04.md",
+        "checker": {
+          "file": "benchmarks\\fixtures\\human\\human-04.md",
+          "stats": {
+            "words": 82,
+            "target": null,
+            "mode": "content-driven",
+            "sections": 2,
+            "avg_sentence_length": 13.7,
+            "short_sentence_ratio": 0.17,
+            "gonna_kinda": 0,
+            "language": "en"
+          },
+          "fix": [],
+          "check": [
+            "length: 82 words, brief for a full article (aim for substantive technical coverage)",
+            "only 17% of sentences are 8 words or fewer, add more short ones"
+          ],
+          "info": [
+            "claimed first-hand experience: i ran (confirm each matches the user's notes)"
+          ],
+          "passed": true
+        },
+        "stylometry": {
+          "total_words": 82,
+          "total_sentences": 6,
+          "total_paragraphs": 3,
+          "adjacent_sentence_delta": {
+            "mean_delta": 9,
+            "std_delta": 4.42,
+            "min_delta": 3,
+            "max_delta": 15,
+            "uniform_delta_ratio": 0.0
+          },
+          "paragraph_burstiness_cv": {
+            "mean_cv": 0.5908,
+            "min_cv": 0.3959,
+            "max_cv": 0.7857,
+            "low_cv_paragraphs": 0
+          },
+          "paragraph_cv_details": [
+            {
+              "paragraph": 2,
+              "sentences": 3,
+              "mean_sentence_len": 11.67,
+              "cv": 0.3959
+            },
+            {
+              "paragraph": 3,
+              "sentences": 2,
+              "mean_sentence_len": 13.5,
+              "cv": 0.7857
+            }
+          ],
+          "hedge_density_per_100_words": 2.44,
+          "lexical_ttr": 0.8293,
+          "bigram_repetition": 0.0123,
+          "trigram_repetition": 0.0,
+          "semicolons_per_1000_words": 0.0,
+          "mid_sentence_colons_per_1000_words": 0.0,
+          "paragraph_ending_restatements": [],
+          "transition_phrase_count": 0
+        }
+      },
+      {
+        "file": "human-05.md",
+        "checker": {
+          "file": "benchmarks\\fixtures\\human\\human-05.md",
+          "stats": {
+            "words": 93,
+            "target": null,
+            "mode": "content-driven",
+            "sections": 2,
+            "avg_sentence_length": 18.6,
+            "short_sentence_ratio": 0.0,
+            "gonna_kinda": 0,
+            "language": "en"
+          },
+          "fix": [],
+          "check": [
+            "length: 93 words, brief for a full article (aim for substantive technical coverage)",
+            "average sentence length is 18.6 words, aim for under 17 with a mix of short ones",
+            "only 0% of sentences are 8 words or fewer, add more short ones"
+          ],
+          "info": [
+            "specific numbers: 90 percent (confirm they match the user's notes or outline)"
+          ],
+          "passed": true
+        },
+        "stylometry": {
+          "total_words": 93,
+          "total_sentences": 5,
+          "total_paragraphs": 3,
+          "adjacent_sentence_delta": {
+            "mean_delta": 6.25,
+            "std_delta": 2.5,
+            "min_delta": 3,
+            "max_delta": 9,
+            "uniform_delta_ratio": 0.0
+          },
+          "paragraph_burstiness_cv": {
+            "mean_cv": 0.2898,
+            "min_cv": 0.2357,
+            "max_cv": 0.344,
+            "low_cv_paragraphs": 1
+          },
+          "paragraph_cv_details": [
+            {
+              "paragraph": 2,
+              "sentences": 2,
+              "mean_sentence_len": 18.5,
+              "cv": 0.344
+            },
+            {
+              "paragraph": 3,
+              "sentences": 2,
+              "mean_sentence_len": 18,
+              "cv": 0.2357
+            }
+          ],
+          "hedge_density_per_100_words": 2.15,
+          "lexical_ttr": 0.7097,
+          "bigram_repetition": 0.0217,
+          "trigram_repetition": 0.0,
+          "semicolons_per_1000_words": 0.0,
+          "mid_sentence_colons_per_1000_words": 0.0,
+          "paragraph_ending_restatements": [],
+          "transition_phrase_count": 0
+        }
+      },
+      {
+        "file": "human-06.md",
+        "checker": {
+          "file": "benchmarks\\fixtures\\human\\human-06.md",
+          "stats": {
+            "words": 91,
+            "target": null,
+            "mode": "content-driven",
+            "sections": 2,
+            "avg_sentence_length": 18.2,
+            "short_sentence_ratio": 0.0,
+            "gonna_kinda": 0,
+            "language": "en"
+          },
+          "fix": [],
+          "check": [
+            "length: 91 words, brief for a full article (aim for substantive technical coverage)",
+            "average sentence length is 18.2 words, aim for under 17 with a mix of short ones",
+            "only 0% of sentences are 8 words or fewer, add more short ones"
+          ],
+          "info": [
+            "claimed first-hand experience: i ran (confirm each matches the user's notes)"
+          ],
+          "passed": true
+        },
+        "stylometry": {
+          "total_words": 91,
+          "total_sentences": 5,
+          "total_paragraphs": 3,
+          "adjacent_sentence_delta": {
+            "mean_delta": 3.25,
+            "std_delta": 3.2,
+            "min_delta": 0,
+            "max_delta": 6,
+            "uniform_delta_ratio": 0.5
+          },
+          "paragraph_burstiness_cv": {
+            "mean_cv": 0.0228,
+            "min_cv": 0.0,
+            "max_cv": 0.0456,
+            "low_cv_paragraphs": 2
+          },
+          "paragraph_cv_details": [
+            {
+              "paragraph": 2,
+              "sentences": 2,
+              "mean_sentence_len": 22,
+              "cv": 0.0
+            },
+            {
+              "paragraph": 3,
+              "sentences": 2,
+              "mean_sentence_len": 15.5,
+              "cv": 0.0456
+            }
+          ],
+          "hedge_density_per_100_words": 1.1,
+          "lexical_ttr": 0.7582,
+          "bigram_repetition": 0.0222,
+          "trigram_repetition": 0.0,
+          "semicolons_per_1000_words": 0.0,
+          "mid_sentence_colons_per_1000_words": 0.0,
+          "paragraph_ending_restatements": [],
+          "transition_phrase_count": 0
+        }
+      },
+      {
+        "file": "human-07.md",
+        "checker": {
+          "file": "benchmarks\\fixtures\\human\\human-07.md",
+          "stats": {
+            "words": 84,
+            "target": null,
+            "mode": "content-driven",
+            "sections": 2,
+            "avg_sentence_length": 16.8,
+            "short_sentence_ratio": 0.0,
+            "gonna_kinda": 0,
+            "language": "en"
+          },
+          "fix": [],
+          "check": [
+            "length: 84 words, brief for a full article (aim for substantive technical coverage)",
+            "only 0% of sentences are 8 words or fewer, add more short ones",
+            "2 of 2 sections lack a personal perspective, add a small observation to most sections"
+          ],
+          "info": [
+            "claimed first-hand experience: i used (confirm each matches the user's notes)"
+          ],
+          "passed": true
+        },
+        "stylometry": {
+          "total_words": 84,
+          "total_sentences": 5,
+          "total_paragraphs": 3,
+          "adjacent_sentence_delta": {
+            "mean_delta": 3,
+            "std_delta": 3.56,
+            "min_delta": 0,
+            "max_delta": 8,
+            "uniform_delta_ratio": 0.5
+          },
+          "paragraph_burstiness_cv": {
+            "mean_cv": 0.1768,
+            "min_cv": 0.0,
+            "max_cv": 0.3536,
+            "low_cv_paragraphs": 1
+          },
+          "paragraph_cv_details": [
+            {
+              "paragraph": 2,
+              "sentences": 2,
+              "mean_sentence_len": 17,
+              "cv": 0.0
+            },
+            {
+              "paragraph": 3,
+              "sentences": 2,
+              "mean_sentence_len": 16,
+              "cv": 0.3536
+            }
+          ],
+          "hedge_density_per_100_words": 2.38,
+          "lexical_ttr": 0.7738,
+          "bigram_repetition": 0.0,
+          "trigram_repetition": 0.0,
+          "semicolons_per_1000_words": 0.0,
+          "mid_sentence_colons_per_1000_words": 0.0,
+          "paragraph_ending_restatements": [],
+          "transition_phrase_count": 0
+        }
+      },
+      {
+        "file": "human-08.md",
+        "checker": {
+          "file": "benchmarks\\fixtures\\human\\human-08.md",
+          "stats": {
+            "words": 83,
+            "target": null,
+            "mode": "content-driven",
+            "sections": 2,
+            "avg_sentence_length": 13.8,
+            "short_sentence_ratio": 0.0,
+            "gonna_kinda": 0,
+            "language": "en"
+          },
+          "fix": [],
+          "check": [
+            "length: 83 words, brief for a full article (aim for substantive technical coverage)",
+            "only 0% of sentences are 8 words or fewer, add more short ones"
+          ],
+          "info": [
+            "specific numbers: 10 percent (confirm they match the user's notes or outline)"
+          ],
+          "passed": true
+        },
+        "stylometry": {
+          "total_words": 83,
+          "total_sentences": 6,
+          "total_paragraphs": 3,
+          "adjacent_sentence_delta": {
+            "mean_delta": 6.2,
+            "std_delta": 1.64,
+            "min_delta": 4,
+            "max_delta": 8,
+            "uniform_delta_ratio": 0.0
+          },
+          "paragraph_burstiness_cv": {
+            "mean_cv": 0.3537,
+            "min_cv": 0.3113,
+            "max_cv": 0.396,
+            "low_cv_paragraphs": 0
+          },
+          "paragraph_cv_details": [
+            {
+              "paragraph": 2,
+              "sentences": 3,
+              "mean_sentence_len": 14,
+              "cv": 0.3113
+            },
+            {
+              "paragraph": 3,
+              "sentences": 2,
+              "mean_sentence_len": 12.5,
+              "cv": 0.396
+            }
+          ],
+          "hedge_density_per_100_words": 3.61,
+          "lexical_ttr": 0.759,
+          "bigram_repetition": 0.0244,
+          "trigram_repetition": 0.0,
+          "semicolons_per_1000_words": 0.0,
+          "mid_sentence_colons_per_1000_words": 0.0,
+          "paragraph_ending_restatements": [],
+          "transition_phrase_count": 0
+        }
+      }
+    ],
+    "raw_llm": [
+      {
+        "file": "llm-01.md",
+        "checker": {
+          "file": "benchmarks\\fixtures\\raw_llm\\llm-01.md",
+          "stats": {
+            "words": 182,
+            "target": null,
+            "mode": "content-driven",
+            "sections": 0,
+            "avg_sentence_length": 13.0,
+            "short_sentence_ratio": 0.07,
+            "gonna_kinda": 0,
+            "language": "en"
+          },
+          "fix": [
+            "line 3: banned phrase \"furthermore\"",
+            "line 3: banned phrase \"seamless\"",
+            "line 3: banned phrase \"in this article\"",
+            "line 3: banned phrase \"crucial\"",
+            "line 5: banned phrase \"moreover\"",
+            "line 7: banned phrase \"moreover\"",
+            "line 7: banned phrase \"furthermore\"",
+            "line 7: banned phrase \"crucial\"",
+            "line 9: banned phrase \"in conclusion\"",
+            "line 9: banned phrase \"to sum up\"",
+            "line 9: banned phrase \"so there you have it\"",
+            "line 9: em dash or spaced dash, use a comma or full stop",
+            "no H2 sections found"
+          ],
+          "check": [
+            "line 3: filler/corporate word \"revolutionize\" (rewrite unless it is really the right word)",
+            "line 5: filler/corporate word \"essential\" (rewrite unless it is really the right word)",
+            "opening review has 14 sentences, aim for 1 to 2",
+            "length: 182 words, brief for a full article (aim for substantive technical coverage)",
+            "only 7% of sentences are 8 words or fewer, add more short ones",
+            "low sentence length spread (9 words delta between longest and shortest), alternate punchy and unfolded sentences",
+            "86% of sentences are clustered in the 10-20 word mid-band, break rhythm with shorter and longer counterweights",
+            "document meta-talk: \"In this article, we will\" (focus on the subject, not the document)"
+          ],
+          "info": [],
+          "passed": false
+        },
+        "stylometry": {
+          "total_words": 182,
+          "total_sentences": 14,
+          "total_paragraphs": 4,
+          "adjacent_sentence_delta": {
+            "mean_delta": 3.15,
+            "std_delta": 2.73,
+            "min_delta": 0,
+            "max_delta": 9,
+            "uniform_delta_ratio": 0.6154
+          },
+          "paragraph_burstiness_cv": {
+            "mean_cv": 0.1865,
+            "min_cv": 0.0806,
+            "max_cv": 0.3583,
+            "low_cv_paragraphs": 3
+          },
+          "paragraph_cv_details": [
+            {
+              "paragraph": 1,
+              "sentences": 3,
+              "mean_sentence_len": 14.33,
+              "cv": 0.0806
+            },
+            {
+              "paragraph": 2,
+              "sentences": 4,
+              "mean_sentence_len": 12.75,
+              "cv": 0.1617
+            },
+            {
+              "paragraph": 3,
+              "sentences": 4,
+              "mean_sentence_len": 11.25,
+              "cv": 0.3583
+            },
+            {
+              "paragraph": 4,
+              "sentences": 3,
+              "mean_sentence_len": 14.33,
+              "cv": 0.1452
+            }
+          ],
+          "hedge_density_per_100_words": 0.55,
+          "lexical_ttr": 0.6813,
+          "bigram_repetition": 0.0331,
+          "trigram_repetition": 0.0,
+          "semicolons_per_1000_words": 0.0,
+          "mid_sentence_colons_per_1000_words": 0.0,
+          "paragraph_ending_restatements": [],
+          "transition_phrase_count": 7
+        }
+      },
+      {
+        "file": "llm-02.md",
+        "checker": {
+          "file": "benchmarks\\fixtures\\raw_llm\\llm-02.md",
+          "stats": {
+            "words": 101,
+            "target": null,
+            "mode": "content-driven",
+            "sections": 3,
+            "avg_sentence_length": 10.1,
+            "short_sentence_ratio": 0.3,
+            "gonna_kinda": 0,
+            "language": "en"
+          },
+          "fix": [
+            "line 3: banned phrase \"furthermore\"",
+            "line 3: banned phrase \"delve\"",
+            "line 3: banned phrase \"seamless\"",
+            "line 3: banned phrase \"in this article\"",
+            "line 3: banned phrase \"crucial\"",
+            "line 3: banned phrase \"it is important to note\"",
+            "line 7: bullet point, use plain paragraphs",
+            "line 7: bold text, remove emphasis",
+            "line 8: bullet point, use plain paragraphs",
+            "line 8: bold text, remove emphasis",
+            "line 9: banned phrase \"leverage\"",
+            "line 9: bullet point, use plain paragraphs",
+            "line 9: bold text, remove emphasis",
+            "line 13: banned phrase \"moreover\"",
+            "line 17: banned phrase \"in conclusion\"",
+            "line 17: banned phrase \"to sum up\"",
+            "line 15: heading \"Conclusion\" reads like a conclusion/FAQ, make it a normal topic section"
+          ],
+          "check": [
+            "line 1: filler/corporate word \"comprehensive\" (rewrite unless it is really the right word)",
+            "line 3: filler/corporate word \"revolutionize\" (rewrite unless it is really the right word)",
+            "line 3: filler/corporate word \"landscape\" (rewrite unless it is really the right word)",
+            "line 13: filler/corporate word \"essential\" (rewrite unless it is really the right word)",
+            "line 17: filler/corporate word \"elevate\" (rewrite unless it is really the right word)",
+            "line 17: filler/corporate word \"unlock\" (rewrite unless it is really the right word)",
+            "line 17: filler/corporate word \"journey\" (rewrite unless it is really the right word)",
+            "sections are very similar in length (24, 18, 23 words), vary them to avoid mechanical feel",
+            "length: 101 words, brief for a full article (aim for substantive technical coverage)",
+            "section \"Key Benefits\" is very thin (24 words), develop the point or merge with an adjacent section",
+            "section \"Best Practices\" is very thin (18 words), develop the point or merge with an adjacent section",
+            "section \"Conclusion\" is very thin (23 words), develop the point or merge with an adjacent section",
+            "low sentence length spread (6 words delta between longest and shortest), alternate punchy and unfolded sentences",
+            "3 of 3 sections lack a personal perspective, add a small observation to most sections",
+            "document meta-talk: \"In this article, we will\" (focus on the subject, not the document)"
+          ],
+          "info": [],
+          "passed": false
+        },
+        "stylometry": {
+          "total_words": 101,
+          "total_sentences": 10,
+          "total_paragraphs": 4,
+          "adjacent_sentence_delta": {
+            "mean_delta": 1.56,
+            "std_delta": 1.42,
+            "min_delta": 0,
+            "max_delta": 4,
+            "uniform_delta_ratio": 0.7778
+          },
+          "paragraph_burstiness_cv": {
+            "mean_cv": 0.0878,
+            "min_cv": 0.0,
+            "max_cv": 0.1845,
+            "low_cv_paragraphs": 4
+          },
+          "paragraph_cv_details": [
+            {
+              "paragraph": 1,
+              "sentences": 3,
+              "mean_sentence_len": 12,
+              "cv": 0.1667
+            },
+            {
+              "paragraph": 2,
+              "sentences": 3,
+              "mean_sentence_len": 8,
+              "cv": 0.0
+            },
+            {
+              "paragraph": 3,
+              "sentences": 2,
+              "mean_sentence_len": 9,
+              "cv": 0.0
+            },
+            {
+              "paragraph": 4,
+              "sentences": 2,
+              "mean_sentence_len": 11.5,
+              "cv": 0.1845
+            }
+          ],
+          "hedge_density_per_100_words": 1.98,
+          "lexical_ttr": 0.7426,
+          "bigram_repetition": 0.04,
+          "trigram_repetition": 0.0101,
+          "semicolons_per_1000_words": 0.0,
+          "mid_sentence_colons_per_1000_words": 29.7,
+          "paragraph_ending_restatements": [],
+          "transition_phrase_count": 5
+        }
+      },
+      {
+        "file": "llm-03.md",
+        "checker": {
+          "file": "benchmarks\\fixtures\\raw_llm\\llm-03.md",
+          "stats": {
+            "words": 104,
+            "target": null,
+            "mode": "content-driven",
+            "sections": 3,
+            "avg_sentence_length": 11.6,
+            "short_sentence_ratio": 0.33,
+            "gonna_kinda": 0,
+            "language": "en"
+          },
+          "fix": [
+            "line 1: banned phrase \"ultimate guide\"",
+            "line 3: banned phrase \"delve\"",
+            "line 3: banned phrase \"in this article\"",
+            "line 3: banned phrase \"in today's world\"",
+            "line 3: banned phrase \"unlock the secrets\"",
+            "line 7: banned phrase \"furthermore\"",
+            "line 7: banned phrase \"crucial\"",
+            "line 11: bullet point, use plain paragraphs",
+            "line 11: bold text, remove emphasis",
+            "line 12: bullet point, use plain paragraphs",
+            "line 12: bold text, remove emphasis",
+            "line 13: bullet point, use plain paragraphs",
+            "line 13: bold text, remove emphasis",
+            "line 15: banned phrase \"final thoughts\"",
+            "line 17: banned phrase \"in conclusion\"",
+            "line 15: heading \"Final Thoughts\" reads like a conclusion/FAQ, make it a normal topic section"
+          ],
+          "check": [
+            "line 3: filler/corporate word \"tapestry\" (rewrite unless it is really the right word)",
+            "line 3: filler/corporate word \"unlock\" (rewrite unless it is really the right word)",
+            "line 7: filler/corporate word \"essential\" (rewrite unless it is really the right word)",
+            "line 7: filler/corporate word \"pivotal\" (rewrite unless it is really the right word)",
+            "line 7: filler/corporate word \"robust\" (rewrite unless it is really the right word)",
+            "line 17: filler/corporate word \"journey\" (rewrite unless it is really the right word)",
+            "sections are very similar in length (24, 20, 19 words), vary them to avoid mechanical feel",
+            "length: 104 words, brief for a full article (aim for substantive technical coverage)",
+            "section \"Why Temperature Matters\" is very thin (24 words), develop the point or merge with an adjacent section",
+            "section \"Tips for Success\" is very thin (20 words), develop the point or merge with an adjacent section",
+            "section \"Final Thoughts\" is very thin (19 words), develop the point or merge with an adjacent section",
+            "3 of 3 sections lack a personal perspective, add a small observation to most sections",
+            "vague connection phrase: \"plays a pivotal role in\" (use direct verbs like is, has, helps)",
+            "document meta-talk: \"In this article, we will\" (focus on the subject, not the document)"
+          ],
+          "info": [],
+          "passed": false
+        },
+        "stylometry": {
+          "total_words": 104,
+          "total_sentences": 9,
+          "total_paragraphs": 4,
+          "adjacent_sentence_delta": {
+            "mean_delta": 3.88,
+            "std_delta": 2.03,
+            "min_delta": 1,
+            "max_delta": 7,
+            "uniform_delta_ratio": 0.25
+          },
+          "paragraph_burstiness_cv": {
+            "mean_cv": 0.172,
+            "min_cv": 0.0345,
+            "max_cv": 0.3122,
+            "low_cv_paragraphs": 3
+          },
+          "paragraph_cv_details": [
+            {
+              "paragraph": 1,
+              "sentences": 2,
+              "mean_sentence_len": 20.5,
+              "cv": 0.0345
+            },
+            {
+              "paragraph": 2,
+              "sentences": 2,
+              "mean_sentence_len": 12,
+              "cv": 0.1179
+            },
+            {
+              "paragraph": 3,
+              "sentences": 3,
+              "mean_sentence_len": 6.67,
+              "cv": 0.3122
+            },
+            {
+              "paragraph": 4,
+              "sentences": 2,
+              "mean_sentence_len": 9.5,
+              "cv": 0.2233
+            }
+          ],
+          "hedge_density_per_100_words": 1.92,
+          "lexical_ttr": 0.7692,
+          "bigram_repetition": 0.0,
+          "trigram_repetition": 0.0,
+          "semicolons_per_1000_words": 0.0,
+          "mid_sentence_colons_per_1000_words": 28.85,
+          "paragraph_ending_restatements": [],
+          "transition_phrase_count": 3
+        }
+      },
+      {
+        "file": "llm-04.md",
+        "checker": {
+          "file": "benchmarks\\fixtures\\raw_llm\\llm-04.md",
+          "stats": {
+            "words": 95,
+            "target": null,
+            "mode": "content-driven",
+            "sections": 3,
+            "avg_sentence_length": 9.5,
+            "short_sentence_ratio": 0.4,
+            "gonna_kinda": 0,
+            "language": "en"
+          },
+          "fix": [
+            "line 3: banned phrase \"moreover\"",
+            "line 3: banned phrase \"game-changer\"",
+            "line 3: banned phrase \"let's dive in\"",
+            "line 3: banned phrase \"dive in\"",
+            "line 7: bullet point, use plain paragraphs",
+            "line 7: bold text, remove emphasis",
+            "line 8: banned phrase \"seamless\"",
+            "line 8: bullet point, use plain paragraphs",
+            "line 8: bold text, remove emphasis",
+            "line 9: bullet point, use plain paragraphs",
+            "line 9: bold text, remove emphasis",
+            "line 17: banned phrase \"transformative\"",
+            "line 15: heading \"Conclusion\" reads like a conclusion/FAQ, make it a normal topic section"
+          ],
+          "check": [
+            "line 1: filler/corporate word \"perfect\" (rewrite unless it is really the right word)",
+            "line 3: filler/corporate word \"landscape\" (rewrite unless it is really the right word)",
+            "line 8: filler/corporate word \"ensure\" (rewrite unless it is really the right word)",
+            "line 9: filler/corporate word \"vital\" (rewrite unless it is really the right word)",
+            "line 13: absolute claim \"guarantee\", only keep it if the user verified it",
+            "line 17: filler/corporate word \"perfect\" (rewrite unless it is really the right word)",
+            "line 17: filler/corporate word \"embark\" (rewrite unless it is really the right word)",
+            "line 17: filler/corporate word \"journey\" (rewrite unless it is really the right word)",
+            "sections are very similar in length (19, 20, 23 words), vary them to avoid mechanical feel",
+            "length: 95 words, brief for a full article (aim for substantive technical coverage)",
+            "section \"Factors to Consider\" is very thin (19 words), develop the point or merge with an adjacent section",
+            "section \"Price vs. Quality\" is very thin (20 words), develop the point or merge with an adjacent section",
+            "section \"Conclusion\" is very thin (23 words), develop the point or merge with an adjacent section",
+            "low sentence length spread (8 words delta between longest and shortest), alternate punchy and unfolded sentences",
+            "3 of 3 sections lack a personal perspective, add a small observation to most sections"
+          ],
+          "info": [],
+          "passed": false
+        },
+        "stylometry": {
+          "total_words": 95,
+          "total_sentences": 10,
+          "total_paragraphs": 4,
+          "adjacent_sentence_delta": {
+            "mean_delta": 3.22,
+            "std_delta": 1.79,
+            "min_delta": 1,
+            "max_delta": 6,
+            "uniform_delta_ratio": 0.3333
+          },
+          "paragraph_burstiness_cv": {
+            "mean_cv": 0.2352,
+            "min_cv": 0.0909,
+            "max_cv": 0.4243,
+            "low_cv_paragraphs": 3
+          },
+          "paragraph_cv_details": [
+            {
+              "paragraph": 1,
+              "sentences": 3,
+              "mean_sentence_len": 11,
+              "cv": 0.0909
+            },
+            {
+              "paragraph": 2,
+              "sentences": 3,
+              "mean_sentence_len": 6.33,
+              "cv": 0.2412
+            },
+            {
+              "paragraph": 3,
+              "sentences": 2,
+              "mean_sentence_len": 10,
+              "cv": 0.4243
+            },
+            {
+              "paragraph": 4,
+              "sentences": 2,
+              "mean_sentence_len": 11.5,
+              "cv": 0.1845
+            }
+          ],
+          "hedge_density_per_100_words": 2.11,
+          "lexical_ttr": 0.8211,
+          "bigram_repetition": 0.0106,
+          "trigram_repetition": 0.0,
+          "semicolons_per_1000_words": 0.0,
+          "mid_sentence_colons_per_1000_words": 31.58,
+          "paragraph_ending_restatements": [],
+          "transition_phrase_count": 1
+        }
+      },
+      {
+        "file": "llm-05.md",
+        "checker": {
+          "file": "benchmarks\\fixtures\\raw_llm\\llm-05.md",
+          "stats": {
+            "words": 94,
+            "target": null,
+            "mode": "content-driven",
+            "sections": 3,
+            "avg_sentence_length": 9.4,
+            "short_sentence_ratio": 0.5,
+            "gonna_kinda": 0,
+            "language": "en"
+          },
+          "fix": [
+            "line 3: banned phrase \"furthermore\"",
+            "line 3: banned phrase \"crucial\"",
+            "line 3: banned phrase \"in the ever-evolving\"",
+            "line 7: banned phrase \"moreover\"",
+            "line 11: bullet point, use plain paragraphs",
+            "line 11: bold text, remove emphasis",
+            "line 12: bullet point, use plain paragraphs",
+            "line 12: bold text, remove emphasis",
+            "line 13: bullet point, use plain paragraphs",
+            "line 13: bold text, remove emphasis"
+          ],
+          "check": [
+            "line 1: filler/corporate word \"unlock\" (rewrite unless it is really the right word)",
+            "line 7: filler/corporate word \"robust\" (rewrite unless it is really the right word)",
+            "line 17: filler/corporate word \"elevate\" (rewrite unless it is really the right word)",
+            "line 17: filler/corporate word \"harness\" (rewrite unless it is really the right word)",
+            "length: 94 words, brief for a full article (aim for substantive technical coverage)",
+            "section \"VLOOKUP Overview\" is very thin (23 words), develop the point or merge with an adjacent section",
+            "section \"XLOOKUP Advantages\" is very thin (16 words), develop the point or merge with an adjacent section",
+            "section \"In Summary\" is very thin (20 words), develop the point or merge with an adjacent section",
+            "low sentence length spread (9 words delta between longest and shortest), alternate punchy and unfolded sentences",
+            "3 of 3 sections lack a personal perspective, add a small observation to most sections",
+            "document meta-talk: \"In this guide, we will\" (focus on the subject, not the document)"
+          ],
+          "info": [],
+          "passed": false
+        },
+        "stylometry": {
+          "total_words": 94,
+          "total_sentences": 10,
+          "total_paragraphs": 4,
+          "adjacent_sentence_delta": {
+            "mean_delta": 3.33,
+            "std_delta": 2.55,
+            "min_delta": 0,
+            "max_delta": 6,
+            "uniform_delta_ratio": 0.4444
+          },
+          "paragraph_burstiness_cv": {
+            "mean_cv": 0.2789,
+            "min_cv": 0.1083,
+            "max_cv": 0.4243,
+            "low_cv_paragraphs": 2
+          },
+          "paragraph_cv_details": [
+            {
+              "paragraph": 1,
+              "sentences": 3,
+              "mean_sentence_len": 11.67,
+              "cv": 0.2755
+            },
+            {
+              "paragraph": 2,
+              "sentences": 2,
+              "mean_sentence_len": 11.5,
+              "cv": 0.3074
+            },
+            {
+              "paragraph": 3,
+              "sentences": 3,
+              "mean_sentence_len": 5.33,
+              "cv": 0.1083
+            },
+            {
+              "paragraph": 4,
+              "sentences": 2,
+              "mean_sentence_len": 10,
+              "cv": 0.4243
+            }
+          ],
+          "hedge_density_per_100_words": 1.06,
+          "lexical_ttr": 0.8085,
+          "bigram_repetition": 0.0108,
+          "trigram_repetition": 0.0,
+          "semicolons_per_1000_words": 0.0,
+          "mid_sentence_colons_per_1000_words": 31.91,
+          "paragraph_ending_restatements": [],
+          "transition_phrase_count": 3
+        }
+      },
+      {
+        "file": "llm-06.md",
+        "checker": {
+          "file": "benchmarks\\fixtures\\raw_llm\\llm-06.md",
+          "stats": {
+            "words": 104,
+            "target": null,
+            "mode": "content-driven",
+            "sections": 3,
+            "avg_sentence_length": 10.4,
+            "short_sentence_ratio": 0.3,
+            "gonna_kinda": 0,
+            "language": "en"
+          },
+          "fix": [
+            "line 3: banned phrase \"furthermore\"",
+            "line 3: banned phrase \"delve\"",
+            "line 3: banned phrase \"in this article\"",
+            "line 7: bullet point, use plain paragraphs",
+            "line 7: bold text, remove emphasis",
+            "line 8: bullet point, use plain paragraphs",
+            "line 8: bold text, remove emphasis",
+            "line 9: bullet point, use plain paragraphs",
+            "line 9: bold text, remove emphasis",
+            "line 13: banned phrase \"moreover\"",
+            "line 13: banned phrase \"seamless\"",
+            "line 13: banned phrase \"crucial\"",
+            "line 17: banned phrase \"in conclusion\"",
+            "line 15: heading \"Conclusion\" reads like a conclusion/FAQ, make it a normal topic section"
+          ],
+          "check": [
+            "line 1: filler/corporate word \"comprehensive\" (rewrite unless it is really the right word)",
+            "line 13: filler/corporate word \"ensure\" (rewrite unless it is really the right word)",
+            "line 17: filler/corporate word \"unlock\" (rewrite unless it is really the right word)",
+            "line 17: filler/corporate word \"journey\" (rewrite unless it is really the right word)",
+            "sections are very similar in length (22, 20, 23 words), vary them to avoid mechanical feel",
+            "length: 104 words, brief for a full article (aim for substantive technical coverage)",
+            "section \"Common Causes of Slow Wi-Fi\" is very thin (22 words), develop the point or merge with an adjacent section",
+            "section \"Solutions\" is very thin (20 words), develop the point or merge with an adjacent section",
+            "section \"Conclusion\" is very thin (23 words), develop the point or merge with an adjacent section",
+            "low sentence length spread (10 words delta between longest and shortest), alternate punchy and unfolded sentences",
+            "3 of 3 sections lack a personal perspective, add a small observation to most sections",
+            "possible \"not X but Y\" pattern: \"not just a convenience, it's\"",
+            "document meta-talk: \"In this article, we will\" (focus on the subject, not the document)"
+          ],
+          "info": [],
+          "passed": false
+        },
+        "stylometry": {
+          "total_words": 104,
+          "total_sentences": 10,
+          "total_paragraphs": 4,
+          "adjacent_sentence_delta": {
+            "mean_delta": 3.33,
+            "std_delta": 2.45,
+            "min_delta": 1,
+            "max_delta": 8,
+            "uniform_delta_ratio": 0.4444
+          },
+          "paragraph_burstiness_cv": {
+            "mean_cv": 0.1473,
+            "min_cv": 0.0615,
+            "max_cv": 0.3077,
+            "low_cv_paragraphs": 3
+          },
+          "paragraph_cv_details": [
+            {
+              "paragraph": 1,
+              "sentences": 3,
+              "mean_sentence_len": 13,
+              "cv": 0.3077
+            },
+            {
+              "paragraph": 2,
+              "sentences": 3,
+              "mean_sentence_len": 7.33,
+              "cv": 0.0787
+            },
+            {
+              "paragraph": 3,
+              "sentences": 2,
+              "mean_sentence_len": 10,
+              "cv": 0.1414
+            },
+            {
+              "paragraph": 4,
+              "sentences": 2,
+              "mean_sentence_len": 11.5,
+              "cv": 0.0615
+            }
+          ],
+          "hedge_density_per_100_words": 3.85,
+          "lexical_ttr": 0.75,
+          "bigram_repetition": 0.0097,
+          "trigram_repetition": 0.0,
+          "semicolons_per_1000_words": 0.0,
+          "mid_sentence_colons_per_1000_words": 28.85,
+          "paragraph_ending_restatements": [],
+          "transition_phrase_count": 4
+        }
+      },
+      {
+        "file": "llm-07.md",
+        "checker": {
+          "file": "benchmarks\\fixtures\\raw_llm\\llm-07.md",
+          "stats": {
+            "words": 81,
+            "target": null,
+            "mode": "content-driven",
+            "sections": 3,
+            "avg_sentence_length": 8.1,
+            "short_sentence_ratio": 0.5,
+            "gonna_kinda": 0,
+            "language": "en"
+          },
+          "fix": [
+            "line 3: banned phrase \"furthermore\"",
+            "line 3: banned phrase \"delve\"",
+            "line 3: banned phrase \"in this article\"",
+            "line 3: banned phrase \"crucial\"",
+            "line 7: bullet point, use plain paragraphs",
+            "line 7: bold text, remove emphasis",
+            "line 8: bullet point, use plain paragraphs",
+            "line 8: bold text, remove emphasis",
+            "line 9: bullet point, use plain paragraphs",
+            "line 9: bold text, remove emphasis",
+            "line 13: banned phrase \"moreover\"",
+            "line 13: banned phrase \"seamless\"",
+            "line 13: banned phrase \"it is important to note\"",
+            "line 17: banned phrase \"in conclusion\"",
+            "line 15: heading \"Conclusion\" reads like a conclusion/FAQ, make it a normal topic section"
+          ],
+          "check": [
+            "line 3: filler/corporate word \"essential\" (rewrite unless it is really the right word)",
+            "line 3: filler/corporate word \"robust\" (rewrite unless it is really the right word)",
+            "line 3: filler/corporate word \"landscape\" (rewrite unless it is really the right word)",
+            "line 8: filler/corporate word \"ensure\" (rewrite unless it is really the right word)",
+            "sections are very similar in length (14, 18, 18 words), vary them to avoid mechanical feel",
+            "length: 81 words, brief for a full article (aim for substantive technical coverage)",
+            "section \"Why Use Virtual Environments?\" is very thin (14 words), develop the point or merge with an adjacent section",
+            "section \"Getting Started\" is very thin (18 words), develop the point or merge with an adjacent section",
+            "section \"Conclusion\" is very thin (18 words), develop the point or merge with an adjacent section",
+            "low sentence length spread (9 words delta between longest and shortest), alternate punchy and unfolded sentences",
+            "3 of 3 sections lack a personal perspective, add a small observation to most sections",
+            "document meta-talk: \"In this article, we will\" (focus on the subject, not the document)"
+          ],
+          "info": [],
+          "passed": false
+        },
+        "stylometry": {
+          "total_words": 81,
+          "total_sentences": 10,
+          "total_paragraphs": 4,
+          "adjacent_sentence_delta": {
+            "mean_delta": 3.56,
+            "std_delta": 2.35,
+            "min_delta": 0,
+            "max_delta": 6,
+            "uniform_delta_ratio": 0.3333
+          },
+          "paragraph_burstiness_cv": {
+            "mean_cv": 0.3141,
+            "min_cv": 0.2235,
+            "max_cv": 0.4714,
+            "low_cv_paragraphs": 2
+          },
+          "paragraph_cv_details": [
+            {
+              "paragraph": 1,
+              "sentences": 3,
+              "mean_sentence_len": 10.33,
+              "cv": 0.2235
+            },
+            {
+              "paragraph": 2,
+              "sentences": 3,
+              "mean_sentence_len": 4.67,
+              "cv": 0.2474
+            },
+            {
+              "paragraph": 3,
+              "sentences": 2,
+              "mean_sentence_len": 9,
+              "cv": 0.4714
+            },
+            {
+              "paragraph": 4,
+              "sentences": 2,
+              "mean_sentence_len": 9,
+              "cv": 0.3143
+            }
+          ],
+          "hedge_density_per_100_words": 0.0,
+          "lexical_ttr": 0.7778,
+          "bigram_repetition": 0.05,
+          "trigram_repetition": 0.0127,
+          "semicolons_per_1000_words": 0.0,
+          "mid_sentence_colons_per_1000_words": 37.04,
+          "paragraph_ending_restatements": [],
+          "transition_phrase_count": 4
+        }
+      },
+      {
+        "file": "llm-08.md",
+        "checker": {
+          "file": "benchmarks\\fixtures\\raw_llm\\llm-08.md",
+          "stats": {
+            "words": 92,
+            "target": null,
+            "mode": "content-driven",
+            "sections": 3,
+            "avg_sentence_length": 9.2,
+            "short_sentence_ratio": 0.5,
+            "gonna_kinda": 0,
+            "language": "en"
+          },
+          "fix": [
+            "line 3: banned phrase \"furthermore\"",
+            "line 3: banned phrase \"game-changer\"",
+            "line 3: banned phrase \"crucial\"",
+            "line 3: banned phrase \"in today's world\"",
+            "line 7: bullet point, use plain paragraphs",
+            "line 7: bold text, remove emphasis",
+            "line 8: bullet point, use plain paragraphs",
+            "line 8: bold text, remove emphasis",
+            "line 9: bullet point, use plain paragraphs",
+            "line 9: bold text, remove emphasis",
+            "line 13: banned phrase \"moreover\"",
+            "line 17: banned phrase \"in conclusion\"",
+            "line 15: heading \"Conclusion\" reads like a conclusion/FAQ, make it a normal topic section"
+          ],
+          "check": [
+            "line 1: filler/corporate word \"comprehensive\" (rewrite unless it is really the right word)",
+            "line 3: filler/corporate word \"journey\" (rewrite unless it is really the right word)",
+            "line 13: filler/corporate word \"essential\" (rewrite unless it is really the right word)",
+            "line 17: filler/corporate word \"unlock\" (rewrite unless it is really the right word)",
+            "sections are very similar in length (17, 17, 21 words), vary them to avoid mechanical feel",
+            "length: 92 words, brief for a full article (aim for substantive technical coverage)",
+            "section \"Benefits of Wet Food\" is very thin (17 words), develop the point or merge with an adjacent section",
+            "section \"How to Transition\" is very thin (17 words), develop the point or merge with an adjacent section",
+            "section \"Conclusion\" is very thin (21 words), develop the point or merge with an adjacent section",
+            "low sentence length spread (10 words delta between longest and shortest), alternate punchy and unfolded sentences",
+            "3 of 3 sections lack a personal perspective, add a small observation to most sections"
+          ],
+          "info": [],
+          "passed": false
+        },
+        "stylometry": {
+          "total_words": 92,
+          "total_sentences": 10,
+          "total_paragraphs": 4,
+          "adjacent_sentence_delta": {
+            "mean_delta": 3.89,
+            "std_delta": 3.14,
+            "min_delta": 1,
+            "max_delta": 10,
+            "uniform_delta_ratio": 0.3333
+          },
+          "paragraph_burstiness_cv": {
+            "mean_cv": 0.2482,
+            "min_cv": 0.0832,
+            "max_cv": 0.4714,
+            "low_cv_paragraphs": 3
+          },
+          "paragraph_cv_details": [
+            {
+              "paragraph": 1,
+              "sentences": 3,
+              "mean_sentence_len": 12.33,
+              "cv": 0.1688
+            },
+            {
+              "paragraph": 2,
+              "sentences": 3,
+              "mean_sentence_len": 5.67,
+              "cv": 0.2696
+            },
+            {
+              "paragraph": 3,
+              "sentences": 2,
+              "mean_sentence_len": 8.5,
+              "cv": 0.0832
+            },
+            {
+              "paragraph": 4,
+              "sentences": 2,
+              "mean_sentence_len": 10.5,
+              "cv": 0.4714
+            }
+          ],
+          "hedge_density_per_100_words": 4.35,
+          "lexical_ttr": 0.7717,
+          "bigram_repetition": 0.0549,
+          "trigram_repetition": 0.0111,
+          "semicolons_per_1000_words": 0.0,
+          "mid_sentence_colons_per_1000_words": 32.61,
+          "paragraph_ending_restatements": [],
+          "transition_phrase_count": 3
+        }
+      }
+    ],
+    "skill_assisted": [
+      {
+        "file": "skill-01.md",
+        "checker": {
+          "file": "benchmarks\\fixtures\\skill_assisted\\skill-01.md",
+          "stats": {
+            "words": 312,
+            "target": null,
+            "mode": "content-driven",
+            "sections": 5,
+            "avg_sentence_length": 10.8,
+            "short_sentence_ratio": 0.38,
+            "gonna_kinda": 0,
+            "language": "en"
+          },
+          "fix": [],
+          "check": [],
+          "info": [
+            "specific numbers: 1 gb, 2 gb, 40 seconds, 85 mb (confirm they match the user's notes or outline)"
+          ],
+          "passed": true
+        },
+        "stylometry": {
+          "total_words": 312,
+          "total_sentences": 29,
+          "total_paragraphs": 6,
+          "adjacent_sentence_delta": {
+            "mean_delta": 6.68,
+            "std_delta": 5.38,
+            "min_delta": 0,
+            "max_delta": 21,
+            "uniform_delta_ratio": 0.2857
+          },
+          "paragraph_burstiness_cv": {
+            "mean_cv": 0.4333,
+            "min_cv": 0.0429,
+            "max_cv": 0.7455,
+            "low_cv_paragraphs": 1
+          },
+          "paragraph_cv_details": [
+            {
+              "paragraph": 1,
+              "sentences": 2,
+              "mean_sentence_len": 16.5,
+              "cv": 0.0429
+            },
+            {
+              "paragraph": 2,
+              "sentences": 8,
+              "mean_sentence_len": 10,
+              "cv": 0.3742
+            },
+            {
+              "paragraph": 3,
+              "sentences": 6,
+              "mean_sentence_len": 9.67,
+              "cv": 0.4657
+            },
+            {
+              "paragraph": 4,
+              "sentences": 6,
+              "mean_sentence_len": 10.33,
+              "cv": 0.5665
+            },
+            {
+              "paragraph": 5,
+              "sentences": 4,
+              "mean_sentence_len": 13.25,
+              "cv": 0.7455
+            },
+            {
+              "paragraph": 6,
+              "sentences": 3,
+              "mean_sentence_len": 8.67,
+              "cv": 0.4052
+            }
+          ],
+          "hedge_density_per_100_words": 1.6,
+          "lexical_ttr": 0.6635,
+          "bigram_repetition": 0.0032,
+          "trigram_repetition": 0.0,
+          "semicolons_per_1000_words": 0.0,
+          "mid_sentence_colons_per_1000_words": 0.0,
+          "paragraph_ending_restatements": [],
+          "transition_phrase_count": 0
+        }
+      },
+      {
+        "file": "skill-02.md",
+        "checker": {
+          "file": "benchmarks\\fixtures\\skill_assisted\\skill-02.md",
+          "stats": {
+            "words": 107,
+            "target": null,
+            "mode": "content-driven",
+            "sections": 2,
+            "avg_sentence_length": 17.8,
+            "short_sentence_ratio": 0.17,
+            "gonna_kinda": 0,
+            "language": "en"
+          },
+          "fix": [],
+          "check": [
+            "length: 107 words, brief for a full article (aim for substantive technical coverage)",
+            "average sentence length is 17.8 words, aim for under 17 with a mix of short ones",
+            "only 17% of sentences are 8 words or fewer, add more short ones"
+          ],
+          "info": [
+            "claimed first-hand experience: in my experience (confirm each matches the user's notes)"
+          ],
+          "passed": true
+        },
+        "stylometry": {
+          "total_words": 107,
+          "total_sentences": 6,
+          "total_paragraphs": 3,
+          "adjacent_sentence_delta": {
+            "mean_delta": 9.4,
+            "std_delta": 6.15,
+            "min_delta": 3,
+            "max_delta": 16,
+            "uniform_delta_ratio": 0.0
+          },
+          "paragraph_burstiness_cv": {
+            "mean_cv": 0.3273,
+            "min_cv": 0.1035,
+            "max_cv": 0.5511,
+            "low_cv_paragraphs": 1
+          },
+          "paragraph_cv_details": [
+            {
+              "paragraph": 2,
+              "sentences": 3,
+              "mean_sentence_len": 14.67,
+              "cv": 0.5511
+            },
+            {
+              "paragraph": 3,
+              "sentences": 2,
+              "mean_sentence_len": 20.5,
+              "cv": 0.1035
+            }
+          ],
+          "hedge_density_per_100_words": 0.0,
+          "lexical_ttr": 0.8037,
+          "bigram_repetition": 0.0189,
+          "trigram_repetition": 0.0,
+          "semicolons_per_1000_words": 0.0,
+          "mid_sentence_colons_per_1000_words": 9.35,
+          "paragraph_ending_restatements": [],
+          "transition_phrase_count": 0
+        }
+      },
+      {
+        "file": "skill-03.md",
+        "checker": {
+          "file": "benchmarks\\fixtures\\skill_assisted\\skill-03.md",
+          "stats": {
+            "words": 89,
+            "target": null,
+            "mode": "content-driven",
+            "sections": 2,
+            "avg_sentence_length": 17.8,
+            "short_sentence_ratio": 0.0,
+            "gonna_kinda": 0,
+            "language": "en"
+          },
+          "fix": [],
+          "check": [
+            "length: 89 words, brief for a full article (aim for substantive technical coverage)",
+            "average sentence length is 17.8 words, aim for under 17 with a mix of short ones",
+            "only 0% of sentences are 8 words or fewer, add more short ones"
+          ],
+          "info": [],
+          "passed": true
+        },
+        "stylometry": {
+          "total_words": 89,
+          "total_sentences": 5,
+          "total_paragraphs": 3,
+          "adjacent_sentence_delta": {
+            "mean_delta": 6.25,
+            "std_delta": 4.99,
+            "min_delta": 1,
+            "max_delta": 11,
+            "uniform_delta_ratio": 0.25
+          },
+          "paragraph_burstiness_cv": {
+            "mean_cv": 0.32,
+            "min_cv": 0.1035,
+            "max_cv": 0.5364,
+            "low_cv_paragraphs": 1
+          },
+          "paragraph_cv_details": [
+            {
+              "paragraph": 2,
+              "sentences": 2,
+              "mean_sentence_len": 14.5,
+              "cv": 0.5364
+            },
+            {
+              "paragraph": 3,
+              "sentences": 2,
+              "mean_sentence_len": 20.5,
+              "cv": 0.1035
+            }
+          ],
+          "hedge_density_per_100_words": 1.12,
+          "lexical_ttr": 0.7865,
+          "bigram_repetition": 0.0114,
+          "trigram_repetition": 0.0,
+          "semicolons_per_1000_words": 0.0,
+          "mid_sentence_colons_per_1000_words": 0.0,
+          "paragraph_ending_restatements": [],
+          "transition_phrase_count": 0
+        }
+      },
+      {
+        "file": "skill-04.md",
+        "checker": {
+          "file": "benchmarks\\fixtures\\skill_assisted\\skill-04.md",
+          "stats": {
+            "words": 104,
+            "target": null,
+            "mode": "content-driven",
+            "sections": 2,
+            "avg_sentence_length": 20.8,
+            "short_sentence_ratio": 0.0,
+            "gonna_kinda": 0,
+            "language": "en"
+          },
+          "fix": [],
+          "check": [
+            "line 11: filler/corporate word \"unlock\" (rewrite unless it is really the right word)",
+            "length: 104 words, brief for a full article (aim for substantive technical coverage)",
+            "average sentence length is 20.8 words, aim for under 17 with a mix of short ones",
+            "only 0% of sentences are 8 words or fewer, add more short ones"
+          ],
+          "info": [],
+          "passed": true
+        },
+        "stylometry": {
+          "total_words": 104,
+          "total_sentences": 5,
+          "total_paragraphs": 3,
+          "adjacent_sentence_delta": {
+            "mean_delta": 3.25,
+            "std_delta": 3.59,
+            "min_delta": 0,
+            "max_delta": 8,
+            "uniform_delta_ratio": 0.5
+          },
+          "paragraph_burstiness_cv": {
+            "mean_cv": 0.2092,
+            "min_cv": 0.1489,
+            "max_cv": 0.2694,
+            "low_cv_paragraphs": 2
+          },
+          "paragraph_cv_details": [
+            {
+              "paragraph": 2,
+              "sentences": 2,
+              "mean_sentence_len": 21,
+              "cv": 0.2694
+            },
+            {
+              "paragraph": 3,
+              "sentences": 2,
+              "mean_sentence_len": 19,
+              "cv": 0.1489
+            }
+          ],
+          "hedge_density_per_100_words": 1.92,
+          "lexical_ttr": 0.7596,
+          "bigram_repetition": 0.0097,
+          "trigram_repetition": 0.0,
+          "semicolons_per_1000_words": 0.0,
+          "mid_sentence_colons_per_1000_words": 0.0,
+          "paragraph_ending_restatements": [],
+          "transition_phrase_count": 0
+        }
+      },
+      {
+        "file": "skill-05.md",
+        "checker": {
+          "file": "benchmarks\\fixtures\\skill_assisted\\skill-05.md",
+          "stats": {
+            "words": 92,
+            "target": null,
+            "mode": "content-driven",
+            "sections": 2,
+            "avg_sentence_length": 18.4,
+            "short_sentence_ratio": 0.2,
+            "gonna_kinda": 0,
+            "language": "en"
+          },
+          "fix": [],
+          "check": [
+            "length: 92 words, brief for a full article (aim for substantive technical coverage)",
+            "average sentence length is 18.4 words, aim for under 17 with a mix of short ones",
+            "only 20% of sentences are 8 words or fewer, add more short ones"
+          ],
+          "info": [],
+          "passed": true
+        },
+        "stylometry": {
+          "total_words": 92,
+          "total_sentences": 5,
+          "total_paragraphs": 3,
+          "adjacent_sentence_delta": {
+            "mean_delta": 10,
+            "std_delta": 6.27,
+            "min_delta": 3,
+            "max_delta": 18,
+            "uniform_delta_ratio": 0.0
+          },
+          "paragraph_burstiness_cv": {
+            "mean_cv": 0.4288,
+            "min_cv": 0.1088,
+            "max_cv": 0.7487,
+            "low_cv_paragraphs": 1
+          },
+          "paragraph_cv_details": [
+            {
+              "paragraph": 2,
+              "sentences": 2,
+              "mean_sentence_len": 17,
+              "cv": 0.7487
+            },
+            {
+              "paragraph": 3,
+              "sentences": 2,
+              "mean_sentence_len": 19.5,
+              "cv": 0.1088
+            }
+          ],
+          "hedge_density_per_100_words": 2.17,
+          "lexical_ttr": 0.7826,
+          "bigram_repetition": 0.022,
+          "trigram_repetition": 0.0,
+          "semicolons_per_1000_words": 0.0,
+          "mid_sentence_colons_per_1000_words": 0.0,
+          "paragraph_ending_restatements": [],
+          "transition_phrase_count": 0
+        }
+      },
+      {
+        "file": "skill-06.md",
+        "checker": {
+          "file": "benchmarks\\fixtures\\skill_assisted\\skill-06.md",
+          "stats": {
+            "words": 76,
+            "target": null,
+            "mode": "content-driven",
+            "sections": 2,
+            "avg_sentence_length": 15.2,
+            "short_sentence_ratio": 0.0,
+            "gonna_kinda": 0,
+            "language": "en"
+          },
+          "fix": [],
+          "check": [
+            "length: 76 words, brief for a full article (aim for substantive technical coverage)",
+            "only 0% of sentences are 8 words or fewer, add more short ones"
+          ],
+          "info": [
+            "claimed first-hand experience: i've tried (confirm each matches the user's notes)"
+          ],
+          "passed": true
+        },
+        "stylometry": {
+          "total_words": 76,
+          "total_sentences": 5,
+          "total_paragraphs": 3,
+          "adjacent_sentence_delta": {
+            "mean_delta": 5,
+            "std_delta": 1.63,
+            "min_delta": 3,
+            "max_delta": 7,
+            "uniform_delta_ratio": 0.0
+          },
+          "paragraph_burstiness_cv": {
+            "mean_cv": 0.2439,
+            "min_cv": 0.1463,
+            "max_cv": 0.3414,
+            "low_cv_paragraphs": 1
+          },
+          "paragraph_cv_details": [
+            {
+              "paragraph": 2,
+              "sentences": 2,
+              "mean_sentence_len": 14.5,
+              "cv": 0.1463
+            },
+            {
+              "paragraph": 3,
+              "sentences": 2,
+              "mean_sentence_len": 14.5,
+              "cv": 0.3414
+            }
+          ],
+          "hedge_density_per_100_words": 0.0,
+          "lexical_ttr": 0.8684,
+          "bigram_repetition": 0.0133,
+          "trigram_repetition": 0.0,
+          "semicolons_per_1000_words": 0.0,
+          "mid_sentence_colons_per_1000_words": 0.0,
+          "paragraph_ending_restatements": [],
+          "transition_phrase_count": 0
+        }
+      },
+      {
+        "file": "skill-07.md",
+        "checker": {
+          "file": "benchmarks\\fixtures\\skill_assisted\\skill-07.md",
+          "stats": {
+            "words": 91,
+            "target": null,
+            "mode": "content-driven",
+            "sections": 2,
+            "avg_sentence_length": 15.2,
+            "short_sentence_ratio": 0.33,
+            "gonna_kinda": 0,
+            "language": "en"
+          },
+          "fix": [],
+          "check": [
+            "length: 91 words, brief for a full article (aim for substantive technical coverage)"
+          ],
+          "info": [],
+          "passed": true
+        },
+        "stylometry": {
+          "total_words": 91,
+          "total_sentences": 6,
+          "total_paragraphs": 3,
+          "adjacent_sentence_delta": {
+            "mean_delta": 17,
+            "std_delta": 6.78,
+            "min_delta": 6,
+            "max_delta": 23,
+            "uniform_delta_ratio": 0.0
+          },
+          "paragraph_burstiness_cv": {
+            "mean_cv": 0.9895,
+            "min_cv": 0.8575,
+            "max_cv": 1.1216,
+            "low_cv_paragraphs": 0
+          },
+          "paragraph_cv_details": [
+            {
+              "paragraph": 2,
+              "sentences": 3,
+              "mean_sentence_len": 13.67,
+              "cv": 0.8575
+            },
+            {
+              "paragraph": 3,
+              "sentences": 2,
+              "mean_sentence_len": 14.5,
+              "cv": 1.1216
+            }
+          ],
+          "hedge_density_per_100_words": 1.1,
+          "lexical_ttr": 0.6813,
+          "bigram_repetition": 0.0444,
+          "trigram_repetition": 0.0,
+          "semicolons_per_1000_words": 0.0,
+          "mid_sentence_colons_per_1000_words": 0.0,
+          "paragraph_ending_restatements": [],
+          "transition_phrase_count": 0
+        }
+      },
+      {
+        "file": "skill-08.md",
+        "checker": {
+          "file": "benchmarks\\fixtures\\skill_assisted\\skill-08.md",
+          "stats": {
+            "words": 98,
+            "target": null,
+            "mode": "content-driven",
+            "sections": 2,
+            "avg_sentence_length": 19.6,
+            "short_sentence_ratio": 0.2,
+            "gonna_kinda": 0,
+            "language": "en"
+          },
+          "fix": [],
+          "check": [
+            "length: 98 words, brief for a full article (aim for substantive technical coverage)",
+            "average sentence length is 19.6 words, aim for under 17 with a mix of short ones",
+            "only 20% of sentences are 8 words or fewer, add more short ones"
+          ],
+          "info": [
+            "claimed first-hand experience: i've seen (confirm each matches the user's notes)"
+          ],
+          "passed": true
+        },
+        "stylometry": {
+          "total_words": 98,
+          "total_sentences": 5,
+          "total_paragraphs": 3,
+          "adjacent_sentence_delta": {
+            "mean_delta": 12.25,
+            "std_delta": 8.14,
+            "min_delta": 3,
+            "max_delta": 22,
+            "uniform_delta_ratio": 0.0
+          },
+          "paragraph_burstiness_cv": {
+            "mean_cv": 0.6814,
+            "min_cv": 0.5439,
+            "max_cv": 0.8188,
+            "low_cv_paragraphs": 0
+          },
+          "paragraph_cv_details": [
+            {
+              "paragraph": 2,
+              "sentences": 2,
+              "mean_sentence_len": 19.5,
+              "cv": 0.5439
+            },
+            {
+              "paragraph": 3,
+              "sentences": 2,
+              "mean_sentence_len": 19,
+              "cv": 0.8188
+            }
+          ],
+          "hedge_density_per_100_words": 1.02,
+          "lexical_ttr": 0.8265,
+          "bigram_repetition": 0.0103,
+          "trigram_repetition": 0.0,
+          "semicolons_per_1000_words": 0.0,
+          "mid_sentence_colons_per_1000_words": 30.61,
+          "paragraph_ending_restatements": [],
+          "transition_phrase_count": 0
+        }
+      }
+    ]
+  }
+}

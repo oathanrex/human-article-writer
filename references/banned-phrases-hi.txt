@@ -1,33 +1,91 @@
 # Banned and avoided phrases for Hindi/Hinglish articles.
 # Read by scripts/check_article.py when --lang hi is used.
-# English banned phrases are also loaded as base.
-# One entry per line.
+# The English lists are also loaded as a base (Hinglish mixes English freely).
+# One entry per line. Devanagari and romanized (Hinglish) forms are both listed.
+#
+# [hard] = AI-style openers, clichés and templates that are almost never natural. FIX.
+# [soft] = ordinary words that AI text overuses. CHECK, rewrite unless it is the right word.
+# Everyday phrases (sabse pehle, सबसे पहले) are left out on purpose: flagging them is noise.
 
 [hard]
 इस लेख में
+इस आर्टिकल में
+इस पोस्ट में हम
 आइए जानते हैं
-aiye jaante hain
-chaliye dekhte hain
-is lekh mein
-ant mein
+आइए समझते हैं
+चलिए जानते हैं
+चलिए समझते हैं
+तो चलिए शुरू करते हैं
+आज के डिजिटल युग में
+आज के डिजिटल दौर में
+आज के आधुनिक युग में
+आज के तेज रफ्तार
+आज के तेज़ रफ़्तार
+आज की भागदौड़ भरी
+आज के दौर में
+आज की दुनिया में
+यह कहना गलत नहीं होगा
+यह कहना ग़लत नहीं होगा
+इसमें कोई दो राय नहीं
+इसमें कोई शक नहीं कि
+सफलता की कुंजी
+गेम चेंजर
+महत्वपूर्ण भूमिका निभाता है
+महत्वपूर्ण भूमिका निभाती है
+अहम भूमिका निभाता है
+अहम भूमिका निभाती है
+निष्कर्ष के तौर पर
+निष्कर्षतः
+अंतिम शब्द
+अंतिम विचार
 निष्कर्ष
 सारांश
-अंतिम शब्द
-antim shabd
+नए आयाम
+अपार संभावनाएं
+अपार संभावनाएँ
+बिना किसी झंझट के
+aiye jaante hain
+aaiye samajhte hain
+chaliye dekhte hain
+chaliye jaante hain
+chaliye samajhte hain
 toh chaliye shuru karte hain
-aakhir mein
-sabse pehle
-sabse zaroori baat
+is lekh mein
+is article mein
+antim shabd
 aaj ke is digital duniya mein
+aaj ke digital yug mein
+aaj ke digital daur mein
 aaj ke daur mein
 aaj ki duniya mein
+ye kehna galat nahi hoga
+yeh kehna galat nahi hoga
+isme koi do raay nahi
+safalta ki kunji
 bina kisi jhanjhat ke
-beshak
-nishchit roop se
-koi shak nahi
 bina kisi sandeh ke
+nishchit roop se
 
 [soft]
+अंत में
+आखिर में
+इसके अलावा
+इसके अतिरिक्त
+संक्षेप में कहें तो
+कोई शक नहीं
+बेशक
+आइए देखते हैं
+डिजिटल युग
+महत्वपूर्ण
+महत्त्वपूर्ण
+सुनिश्चित
+निरंतर
+प्रभावशाली
+सशक्त
+अनगिनत
+बेहतरीन
+क्रांतिकारी
+सुनिश्चित करें
 sunishchit karein
 upyog karein
 avashyak
@@ -44,3 +102,10 @@ kushal
 suvidhajanak
 sahaj
 sucharoo
+ant mein
+aakhir mein
+sabse zaroori baat
+beshak
+koi shak nahi
+iske alawa
+iske atirikt

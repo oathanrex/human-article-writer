@@ -55,6 +55,8 @@ Add a small personal comment or opinion in most sections, not every one. Vary th
 - No conclusion paragraph, no "final thoughts". The last section is an ordinary topic section and the article just stops.
 - Length: around the target (default 900 words). Sections can differ in length; equal-sized sections look mechanical.
 - If the user explicitly asks for a list, table, or different format, do what they ask. Their instruction wins over these defaults.
+- Two profiles exist. `plain` (default) is the paragraph-only format above and is right for personal-voice posts and reviews. `rich` is for documents where structure helps the reader: reference docs, comparisons, roundups, step-by-step guides with real sequences, and anything where the user asked for lists, a table or an FAQ. In `rich`, lists, one table, H3 headings and sparing bold are fine, and a closing section is allowed only when it gives a next step. Run the checker with `--structure rich`. Banned phrases, em dashes, invented experience and unsourced numbers are blocked in both profiles.
+- Specificity matters more than formatting. Every section needs something checkable: a number, a command, a file name, a named tool, a limit, or an observation the user actually supplied. A sentence like "it is a small change with a large payoff" says nothing, so replace it with the fact or cut it.
 
 ## Patterns that read as generated (The 26 Wikipedia Signs)
 

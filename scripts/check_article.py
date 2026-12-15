@@ -5,7 +5,8 @@ check_article.py - lint a markdown article against the human-article-writer rule
 Usage:
     python scripts/check_article.py draft.md [--target 900] [--tolerance 0.15]
                                     [--tool "ToolName"] [--max-tool 3] [--no-notes]
-                                    [--lang en] [--strict] [--json]
+                                    [--lang en] [--strict] [--json] [--sarif]
+                                    [--structure plain|rich] [--claims-gate]
 
 Use "-" as the file to read from stdin.
 Exit code:
@@ -28,12 +29,18 @@ if hasattr(sys.stdout, "reconfigure"):
 if hasattr(sys.stderr, "reconfigure"):
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
+__version__ = "2.5.1"
+
 HERE = pathlib.Path(__file__).resolve().parent
 REFS_DIR = HERE.parent / "references"
 
 SENT_SPLIT = re.compile(r"(?<=[.!?।۔])\s+(?=[^\s])|(?<=[。！？])\s*(?=[^\s])")
-# Unicode-aware word pattern covering Latin (with accents/umlauts), Devanagari combining marks, etc.
-WORD = re.compile(r"[\w\u0900-\u097F]+(?:['’][\w\u0900-\u097F]+)?", re.UNICODE)
+# Unicode-aware word pattern covering Latin (with accents/umlauts), Indic scripts
+# (Devanagari \u0900-\u097F, Bengali/Sinhala \u0980-\u0DFF), Thai (\u0E00-\u0E7F),
+# CJK ideographs (\u4E00-\u9FFF, \u3400-\u4DBF), Hiragana/Katakana (\u3040-\u30FF),
+# Hangul syllables/jamo (\uAC00-\uD7AF, \u1100-\u11FF).
+# Python re has no \p{L}/\p{M}, so we enumerate script ranges explicitly.
+WORD = re.compile(r"[\w\w\u0900-\u097F\u0980-\u0DFF\u0E00-\u0E7F\u4E00-\u9FFF\u3400-\u4DBF\u3040-\u309F\u30A0-\u30FF\uAC00-\uD7AF\u1100-\u11FF]+(?:'[\w\w\u0900-\u097F\u0980-\u0DFF\u0E00-\u0E7F\u4E00-\u9FFF\u3400-\u4DBF\u3040-\u309F\u30A0-\u30FF\uAC00-\uD7AF\u1100-\u11FF]+)?", re.UNICODE)
 INLINE_CODE = re.compile(r"`[^`]+`")
 _PYTHON_DUNDER_RE = re.compile(
     r"^__(?:init|main|name|str|repr|len|file|doc|dict|all|version|call|enter|exit|"
@@ -615,7 +622,15 @@ def get_available_languages():
 
 
 def load_phrases(lang="en"):
-    """Load banned phrases for the specified language."""
+    """Load banned phrases for the specified language.
+
+    Supports two file formats:
+      1. Sectioned format with [hard] / [soft] headers (e.g. banned-phrases.txt for en)
+      2. Pipe format: "robotic phrase | natural alternative" (19 legacy Tier-1 packs)
+
+    When no section header has been seen yet, pipe-format lines default to the
+    hard bucket so banned-phrase checks are not silently no-ops.
+    """
     phrase_file = REFS_DIR / "banned-phrases.txt"
     if lang != "en":
         lang_file = REFS_DIR / f"banned-phrases-{lang}.txt"
@@ -631,16 +646,58 @@ def load_phrases(lang="en"):
             low = line.lower()
             if low == "[hard]":
                 cur = hard
-            elif low == "[soft]":
+                continue
+            if low == "[soft]":
                 cur = soft
-            elif cur is not None:
-                cur.append(norm(low))
+                continue
+            # Pipe format: "robotic phrase | natural alternative"
+            # Take the left side (the phrase to ban) as the entry.
+            if "|" in low:
+                phrase = norm(low.split("|", 1)[0].strip())
+            else:
+                phrase = norm(low)
+            if not phrase:
+                continue
+            # Default to hard bucket when no section header has been seen.
+            target = cur if cur is not None else hard
+            target.append(phrase)
 
     return hard, soft
 
 
+# Indic scripts (Devanagari through Sinhala) put vowel signs, anusvara and virama in
+# combining marks that Python's \w does not match, so \b fails after a phrase that
+# ends in one (e.g. "इस लेख में"). Use explicit lookarounds for those scripts.
+_INDIC_RE = re.compile(r"[\u0900-\u0DFF]")
+_INDIC_WORD = r"[\w\u0900-\u0DFF]"
+
+# Languages whose packs are mixed with English (Hinglish), so the English lists also apply.
+BASE_EN_LANGS = {"hi"}
+
+
+def load_phrases_with_base(lang="en"):
+    """load_phrases(lang) plus the English lists for languages in BASE_EN_LANGS."""
+    hard, soft = load_phrases(lang)
+    if lang in BASE_EN_LANGS:
+        base_hard, base_soft = load_phrases("en")
+        hard = hard + [p for p in base_hard if p not in hard]
+        soft = soft + [p for p in base_soft if p not in soft and p not in hard]
+    return hard, soft
+
+
 def phrase_regex(p):
+    # Normalize so precomposed and decomposed nukta forms (ज़ vs ज + ़) match each other.
+    p = unicodedata.normalize("NFC", p)
     esc = re.escape(p)
+    if _INDIC_RE.search(p):
+        left = r"(?<!" + _INDIC_WORD + r")"
+        if " " not in p and "-" not in p:
+            return re.compile(left + esc + _INDIC_WORD + r"*", re.I)
+        return re.compile(left + esc + r"(?!" + _INDIC_WORD + r")", re.I)
+    # CJK phrases: \b boundaries fail between adjacent CJK characters (all are \w).
+    # Match literally without word-boundary assertions; better to catch more than miss.
+    if _CJK_RE.search(p):
+        return re.compile(esc, re.I)
     # single words also match endings (navigate -> navigating); phrases match exactly
     if " " not in p and "-" not in p:
         return re.compile(r"\b" + esc + r"\w*", re.I)
@@ -656,8 +713,19 @@ def sentences(text):
     return [s.replace("\x00", ".") for s in parts]
 
 
+# CJK character ranges (no spaces between words; each char is a token)
+_CJK_RE = re.compile(r"[\u4E00-\u9FFF\u3400-\u4DBF\u3040-\u309F\u30A0-\u30FF\uAC00-\uD7AF\u1100-\u11FF]+")
+
+
 def words(text):
-    return WORD.findall(text)
+    result = []
+    for m in WORD.findall(text):
+        # CJK text has no spaces between words; split into individual characters
+        if _CJK_RE.fullmatch(m):
+            result.extend(list(m))
+        else:
+            result.append(m)
+    return result
 
 
 def strip_inline_code(text):
@@ -773,6 +841,67 @@ def check_opinion_variety(body_sections, opinion_re):
     return issues
 
 
+GENERIC_CLAIM = re.compile(
+    r"\b(?:every|all|most|any) (?:teams?|developers?|engineers?|companies|businesses|users|people|writers|marketers|organizations?)"
+    r"\b[^.!?]{0,40}\b(?:should|must|need to|ought to)\b[^.!?]{0,40}"
+    r"|\b(?:it is|it's) (?:a|an) (?:powerful|simple|effective|valuable|essential|important|useful) (?:technique|approach|strategy|tool|practice|habit|way)\b[^.!?]{0,40}"
+    r"|\b(?:small|simple|tiny) (?:change|tweak|fix) with (?:a )?(?:large|big|huge|massive|major|real) (?:payoff|impact|effect|benefit)\b"
+    r"|\b(?:usually|typically|often) see an? (?:noticeable|significant|major|dramatic|clear) (?:improvement|difference|boost|gain)\b",
+    re.I,
+)
+_CODEISH = re.compile(r"`[^`]+`|\b[\w.-]+\.(?:py|js|ts|md|json|yml|yaml|toml|txt|html|css|sh|go|rs|rb)\b|(?:^|\s)/[\w./-]+|\b[a-z]+[-_][a-z]+\b|--[a-z][\w-]*")
+_FIRST_PERSON = re.compile(r"\b(?:i|i've|i'd|i'm|i'll|my|me|mine|we|we've|our)\b", re.I)
+
+
+def is_concrete(sentence):
+    """True when a sentence carries something checkable: a number, code/file/flag, proper noun or first-hand marker."""
+    if re.search(r"\d", sentence):
+        return True
+    if _CODEISH.search(sentence):
+        return True
+    if _FIRST_PERSON.search(sentence):
+        return True
+    toks = sentence.split()
+    # capitalised word that is not the first token (tool, product or place name)
+    for t in toks[1:]:
+        core = t.strip("\"'()[],.;:!?")
+        if len(core) > 1 and core[0].isupper() and not core.isupper():
+            return True
+        if len(core) > 2 and core.isupper() and core.isalpha():  # acronyms: API, CSS, DNS
+            return True
+    return False
+
+
+def run_claims_gate(article_path):
+    """Run check_claims.py for <article>.claims.md. Returns (list_of_fix_messages, ok)."""
+    import subprocess
+    if article_path == "-":
+        return ["claims-gate: cannot use --claims-gate with stdin, pass a file path"], False
+    art = pathlib.Path(article_path)
+    sidecar = art.with_name(art.stem + ".claims.md")
+    sys.path.insert(0, str(HERE))
+    try:
+        import check_claims
+        numbers = check_claims.extract_numbers(art.read_text(encoding="utf-8"))
+    except Exception:
+        numbers = None
+    finally:
+        if str(HERE) in sys.path:
+            sys.path.remove(str(HERE))
+    if not sidecar.exists():
+        if numbers == []:
+            return [], True
+        return [f"claims-gate: {sidecar.name} not found. Every measured number needs a row with a primary or own source"], False
+    res = subprocess.run(
+        [sys.executable, str(HERE / "check_claims.py"), "--article", str(art), "--claims", str(sidecar)],
+        capture_output=True, text=True, timeout=60,
+    )
+    if res.returncode == 0:
+        return [], True
+    msgs = [ln.strip("- ").strip() for ln in res.stdout.splitlines() if ln.strip().startswith("- ")]
+    return [f"claims-gate: {m}" for m in (msgs or ["check_claims.py failed"])], False
+
+
 def main():
     avail_langs = get_available_languages()
     epilog_text = (
@@ -793,9 +922,18 @@ def main():
     ap.add_argument("--lang", default="en", help=f"Article language code (e.g. {', '.join(avail_langs)}, default: en)")
     ap.add_argument("--strict", action="store_true", help="Exit code 1 on any CHECK warning as well as FIX errors")
     ap.add_argument("--json", action="store_true", help="Output results as JSON")
+    ap.add_argument("--sarif", action="store_true", help="Output results as SARIF 2.1.0 for code scanning")
+    ap.add_argument("--structure", choices=["plain", "rich"], default="plain",
+                    help="plain (default): paragraphs only, no lists/bold/tables/H3/conclusion. "
+                         "rich: allow lists, bold, tables, H3 and a closing section (use when the user asked for them)")
+    ap.add_argument("--claims-gate", action="store_true",
+                    help="Also run check_claims.py against <article>.claims.md. Any measured number without a "
+                         "primary/own source (or a missing sidecar) becomes a FIX item")
+    ap.add_argument("--version", action="version", version=f"human-article-writer {__version__}")
     a = ap.parse_args()
 
     lang = a.lang.lower()
+    rich = a.structure == "rich"
 
     try:
         text = sys.stdin.read() if a.file == "-" else pathlib.Path(a.file).read_text(encoding="utf-8")
@@ -810,7 +948,7 @@ def main():
     fixes, checks, infos = [], [], []
 
     # ---- phrases, dashes, formatting (prose lines only, skip frontmatter & code blocks) ----
-    hard, soft = load_phrases(lang)
+    hard, soft = load_phrases_with_base(lang)
     hard_re = [(p, phrase_regex(p)) for p in hard]
     soft_re = [(p, phrase_regex(p)) for p in soft]
 
@@ -835,25 +973,27 @@ def main():
             continue
 
         prose_line = strip_inline_code(line)
+        match_line = unicodedata.normalize("NFC", prose_line)
         for p, rx in hard_re:
-            if rx.search(prose_line):
+            if rx.search(match_line):
                 fixes.append(f'line {i}: banned phrase "{p}"')
         for p, rx in soft_re:
-            if rx.search(prose_line):
+            if rx.search(match_line):
                 checks.append(f'line {i}: filler/corporate word "{p}" (rewrite unless it is really the right word)')
         invis = find_invisible_artifacts(prose_line, lang)
         if invis:
             fixes.append(f"line {i}: invisible or non-standard characters ({', '.join(invis[:4])}), remove or replace with normal spaces")
         if "\u2014" in prose_line or re.search(r"\s\u2013\s", prose_line) or re.search(r"\s--\s", prose_line):
             fixes.append(f"line {i}: em dash or spaced dash, use a comma or full stop")
-        if re.match(r"^\s*[-*+\u2022]\s+\S", line):
-            fixes.append(f"line {i}: bullet point, use plain paragraphs")
-        if re.match(r"^\s*\d+[.)]\s+\S", line):
-            fixes.append(f"line {i}: numbered list, write steps as prose")
-        if has_bold_markdown(prose_line):
-            fixes.append(f"line {i}: bold text, remove emphasis")
-        if re.match(r"^\s*\|", line):
-            fixes.append(f"line {i}: table row, produce tables separately")
+        if not rich:
+            if re.match(r"^\s*[-*+\u2022]\s+\S", line):
+                fixes.append(f"line {i}: bullet point, use plain paragraphs")
+            if re.match(r"^\s*\d+[.)]\s+\S", line):
+                fixes.append(f"line {i}: numbered list, write steps as prose")
+            if has_bold_markdown(prose_line):
+                fixes.append(f"line {i}: bold text, remove emphasis")
+            if re.match(r"^\s*\|", line):
+                fixes.append(f"line {i}: table row, produce tables separately")
         for m in RISKY_CLAIM.finditer(prose_line):
             checks.append(f'line {i}: absolute claim "{m.group(0)}", only keep it if the user verified it')
         # Transition/announcing phrases and standalone staged reveals
@@ -863,7 +1003,8 @@ def main():
             checks.append(f'line {i}: staged rhetorical reveal "{stripped}", answer it inline instead of staging a reveal')
 
     for i in deep:
-        checks.append(f"line {i}: H3 or deeper heading, use H2 only")
+        if not rich:
+            checks.append(f"line {i}: H3 or deeper heading, use H2 only")
     if h1_count > 1:
         checks.append(f"{h1_count} H1 headings found, expected 1 title")
 
@@ -874,7 +1015,7 @@ def main():
         if head:
             # Strip leading numbers, bullets, emoji before checking conclusion patterns
             clean_head = re.sub(r"^[\d\.\-\s\u2000-\u3300]+", "", head).strip()
-            if CONCLUSION_HEADING.match(clean_head.lower()):
+            if not rich and CONCLUSION_HEADING.match(clean_head.lower()):
                 fixes.append(f'line {sec["line"]}: heading "{head}" reads like a conclusion/FAQ, make it a normal topic section')
             if CLICKBAIT_HEADING.search(head):
                 checks.append(
@@ -981,9 +1122,18 @@ def main():
     # ---- opinions ----
     opinion_re = OPINION_PATTERNS.get(lang)
     if opinion_re:
-        no_opinion = [s["heading"] for s in body_sections if not opinion_re.search(" ".join(t for _, t in s["body"]))]
+        # For English, check for first-person references (I/my/me/mine) which
+        # indicate genuine personal voice. For other languages, fall back to
+        # the localized opinion patterns. Discourse markers like "I think" or
+        # "Honestly," are flagged as AI tells by 2025-2026 detection research
+        # when bolted onto uniform paragraphs, so we avoid rewarding them.
+        if lang == "en":
+            perspective_re = re.compile(r"\b(i|my|me|mine|myself)\b", re.I)
+        else:
+            perspective_re = opinion_re
+        no_opinion = [s["heading"] for s in body_sections if not perspective_re.search(" ".join(t for _, t in s["body"]))]
         if body_sections and len(no_opinion) > len(body_sections) / 2:
-            checks.append(f"{len(no_opinion)} of {len(body_sections)} sections have no personal comment, add small opinions to most sections")
+            checks.append(f"{len(no_opinion)} of {len(body_sections)} sections lack a personal perspective, add a small observation to most sections")
         opinion_variety_issues = check_opinion_variety(body_sections, opinion_re)
         checks.extend(opinion_variety_issues)
 
@@ -993,6 +1143,10 @@ def main():
             checks.append(f'possible "not X but Y" pattern: "{m.group(0)[:70]}"')
     threes = THREE_LIST.findall(body_text)
     for t in threes[:8]:
+        # Skip false positives: capitalized proper-noun sequences (e.g. citations
+        # like "Feld, Lines and Ross") are not AI-style lists of three.
+        if all(w[0].isupper() for w in t):
+            continue
         checks.append(f'possible list of three: "{t[0]}, {t[1]} and {t[2]}" (ignore if they are nouns or steps)')
 
     # ---- Wikipedia Signs of AI writing patterns ----
@@ -1018,6 +1172,21 @@ def main():
         checks.append(f'unnamed authority claim: "{m.group(0)}" (name the specific tool or author, or state as direct fact)')
     for m in EMBODIED_EMOTION.finditer(body_text):
         checks.append(f'embodied emotion cliché: "{m.group(0)}" (state the technical situation plainly)')
+
+    # ---- specificity (English): text with no concrete anchors reads generated ----
+    if lang == "en":
+        generic_hits = [m.group(0) for m in GENERIC_CLAIM.finditer(body_text)]
+        for g in generic_hits[:5]:
+            checks.append(f'generic claim: "{g}" (name who, what, or how much, or cut it)')
+        spec_sents = [s for s in all_sents if len(words(s)) >= 4]
+        if len(spec_sents) >= 8:
+            concrete = sum(1 for s in spec_sents if is_concrete(s))
+            ratio = concrete / len(spec_sents)
+            if ratio < 0.25:
+                checks.append(
+                    f"low specificity: only {ratio:.0%} of sentences contain a concrete detail "
+                    f"(a number, command, file, proper name, or first-hand observation), add real specifics"
+                )
 
     # ---- heading echo in opening sentence ----
     for s in body_sections:
@@ -1058,6 +1227,11 @@ def main():
         elif tc == 0:
             infos.append(f'"{a.tool}" is not mentioned')
 
+    # ---- claims gate (optional) ----
+    if a.claims_gate:
+        gate_msgs, _ = run_claims_gate(a.file)
+        fixes.extend(gate_msgs)
+
     # ---- exit code determination ----
     has_failed = bool(fixes) or (a.strict and bool(checks))
 
@@ -1081,6 +1255,80 @@ def main():
             "passed": not has_failed,
         }
         print(json_mod.dumps(result, indent=2, ensure_ascii=False))
+        sys.exit(1 if has_failed else 0)
+
+    # ---- SARIF output (for GitHub code scanning) ----
+    if a.sarif:
+        sarif_results = []
+        rule_counter = 1
+        for fix in fixes:
+            # Extract line number from fix message like "line 7: banned phrase"
+            line_match = re.search(r"line (\d+):", fix)
+            line_num = int(line_match.group(1)) if line_match else 1
+            sarif_results.append({
+                "ruleId": f"HAW-{rule_counter:03d}",
+                "ruleIndex": rule_counter - 1,
+                "level": "error",
+                "message": {"text": fix},
+                "locations": [{
+                    "physicalLocation": {
+                        "artifactLocation": {"uri": a.file},
+                        "region": {"startLine": line_num}
+                    }
+                }]
+            })
+            rule_counter += 1
+        for check in checks:
+            line_match = re.search(r"line (\d+):", check)
+            line_num = int(line_match.group(1)) if line_match else 1
+            sarif_results.append({
+                "ruleId": f"HAW-{rule_counter:03d}",
+                "ruleIndex": rule_counter - 1,
+                "level": "warning",
+                "message": {"text": check},
+                "locations": [{
+                    "physicalLocation": {
+                        "artifactLocation": {"uri": a.file},
+                        "region": {"startLine": line_num}
+                    }
+                }]
+            })
+            rule_counter += 1
+        for info in infos:
+            line_match = re.search(r"line (\d+):", info)
+            line_num = int(line_match.group(1)) if line_match else 1
+            sarif_results.append({
+                "ruleId": f"HAW-{rule_counter:03d}",
+                "ruleIndex": rule_counter - 1,
+                "level": "note",
+                "message": {"text": info},
+                "locations": [{
+                    "physicalLocation": {
+                        "artifactLocation": {"uri": a.file},
+                        "region": {"startLine": line_num}
+                    }
+                }]
+            })
+            rule_counter += 1
+
+        sarif = {
+            "$schema": "https://json.schemastore.org/sarif-2.1.0-rtm.5",
+            "version": "2.1.0",
+            "runs": [{
+                "tool": {
+                    "driver": {
+                        "name": "human-article-writer",
+                        "version": __version__,
+                        "rules": [
+                            {"id": f"HAW-{i:03d}", "name": f"HAW-{i:03d}"}
+                            for i in range(1, rule_counter)
+                        ]
+                    }
+                },
+                "results": sarif_results
+            }]
+        }
+        print(json_mod.dumps(sarif, indent=2, ensure_ascii=False))
         sys.exit(1 if has_failed else 0)
 
     # ---- report ----

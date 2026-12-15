@@ -1,9 +1,10 @@
 # human-article-writer
 
-An AI writing skill and CLI linter that produces blog posts and technical guides in an authentic, conversational voice. It eliminates robotic AI phrasing, enforces sentence rhythm, and blocks fabricated experience claims across 34 built-in languages and any Google Translate language code.
+An AI writing skill and CLI linter that produces blog posts and technical guides in an authentic, conversational voice. It removes robotic AI phrasing, pushes for specific detail instead of generic filler, and blocks fabricated experience claims and unsourced numbers. English has the deepest checks, 33 more languages have starter phrase packs, and the structural checks work for any language code.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Python 3.7+](https://img.shields.io/badge/python-3.7+-blue.svg)](https://www.python.org/downloads/)
+[![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
+[![CI](https://github.com/oathanrex/human-article-writer/actions/workflows/ci.yml/badge.svg)](https://github.com/oathanrex/human-article-writer/actions/workflows/ci.yml)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
 ---
@@ -20,12 +21,12 @@ This repository gives AI coding assistants (Antigravity, Claude, ChatGPT, Cursor
 
 ## What makes it different
 
-1. **Honesty-first architecture**: When you provide real testing notes, the skill integrates your exact numbers and observations. When you do not provide notes, it shifts into honest-general mode and forbids claiming first-hand experience.
-2. **Mechanical verification**: A zero-dependency Python script (`check_article.py`) verifies drafts against 30+ linguistic markers, sentence length variance, and structural constraints.
-3. **Tiered multilingual engine**: Dedicated native phrase packs and opinion patterns for 34 global languages, plus language-agnostic structural linting for 100+ additional languages supported by modern LLMs.
-4. **Automated test suite**: Built-in test suite in `tests/test_checker.py` using Python's standard library `unittest` (zero external dependencies).
-5. **No promotional fluff**: Prohibits em dashes, boldface emphasis spam, intrusive comparison tables in article bodies, and artificial summary sections.
-6. **Provenance gate**: A second checker (`check_claims.py`) refuses any number whose source is an AI summary, a book summary or a newsletter. Style lint asks *does this read like a human*; the claims gate asks *could a human have written it*.
+1. **Honesty-first.** With real notes, the skill uses your exact numbers and observations. Without notes it switches to honest-general mode and forbids claimed first-hand experience.
+2. **Provenance gate.** `check_claims.py` refuses any number whose source is an AI summary, a book summary or a newsletter. Style lint asks *does this read like a human*; the gate asks *could a human have written it*. `check_article.py --claims-gate` runs both in one command.
+3. **Specificity, not just banned words.** Besides phrase lists, the checker flags generic filler ("every team should consider it") and articles where almost no sentence contains a number, command, file, name or first-hand observation.
+4. **Two structure profiles.** `plain` (default) is paragraphs only, for personal-voice posts. `--structure rich` allows lists, tables, H3 and a closing section for docs, roundups and guides, while still blocking banned phrases, em dashes and invented experience.
+5. **Zero dependencies.** Standard-library Python only, 119 `unittest` tests, a pack audit and a regression benchmark, all enforced in CI.
+6. **Honest about its limits.** It is a style and honesty linter. It does not promise anything about third-party AI detectors, and the benchmark says exactly what it does and does not measure.
 
 ---
 
@@ -46,19 +47,25 @@ human-article-writer/
 ├── SKILL.md                          # Core agent skill instructions and workflow
 ├── README.md                         # Project documentation
 ├── LICENSE                           # MIT License
+├── pyproject.toml                    # Packaging (pip install .) and CLI entry points
+├── .pre-commit-config.yaml           # flake8 (real errors), example lint, claims gate, pack audit
 ├── CONTRIBUTING.md                   # Contribution guide
 ├── CHANGELOG.md                      # Release notes
 │
 ├── .github/
 │   └── workflows/
-│       └── ci.yml                    # Test matrix + example linting (Python 3.10 to 3.13)
+│       └── ci.yml                    # Tests (Python 3.8 to 3.13), examples, claims, packs, benchmark, packaging
 │
 ├── docs/
 │   └── CLAIMS.md                     # Claims-table spec: five source types, four rules
 │
-├── tests/                            # Automated test suite (zero-dependency)
+├── tests/                            # Automated test suite (zero-dependency, 119 tests)
 │   ├── test_checker.py               # Unit & CLI tests for the style checker
-│   └── test_claims.py                # Unit & CLI tests for the provenance gate
+│   ├── test_claims.py                # Unit & CLI tests for the provenance gate
+│   ├── test_stylometry.py            # Tokenization and stylometry tests
+│   ├── test_site_audit.py            # Site audit tests
+│   ├── test_v25.py                   # Structure modes, claims gate, specificity, packs, benchmark, versions
+│   └── test_hindi.py                 # Hindi/Hinglish: Indic phrase matching, pack, English base
 │
 ├── references/                       # Style standards and linguistic datasets
 │   ├── voice-guide.md                # Sentence cadence, rhythm, and tone
@@ -66,7 +73,7 @@ human-article-writer/
 │   ├── honesty-and-claims.md         # First-hand experience verification rules
 │   ├── article-types.md              # Structural outlines for 5 common article types
 │   ├── seo-extras.md                 # FAQs, meta tags, and internal link specs
-│   └── banned-phrases*.txt           # Banned phrase packs for 34 languages
+│   └── banned-phrases*.txt           # Phrase packs: English (deepest) + 33 starter packs
 │
 ├── assets/                           # Project templates
 │   ├── site-profile.md               # Example profile for technical developer tools
@@ -74,11 +81,36 @@ human-article-writer/
 │   └── notes-template.md             # Scratchpad for real testing data
 │
 ├── scripts/                          # Automated linting tools
-│   └── check_article.py              # Zero-dependency markdown linter
+│   ├── __init__.py                   # Makes scripts a Python package
+│   ├── check_article.py              # Zero-dependency markdown style linter
+│   ├── check_claims.py               # Number provenance gate (every number needs a receipt)
+│   ├── check_stylometry.py           # Stylometric diagnostics (Δ_adj, CV, TTR, n-gram)
+│   ├── claims_hook.py                # pre-commit entry point for the provenance gate
+│   ├── lint_hook.py                  # Lints the bundled examples with the right flags (pre-commit and CI)
+│   ├── audit_packs.py                # Fails if a language pack is dead, thin or has duplicates
+│   ├── run_benchmark.py              # Regression benchmark (--check for CI)
+│   └── site_audit.py                 # Site cannibalization & structural similarity audit
 │
-└── examples/                         # Verified reference articles (900-word clean baseline)
-    ├── with-notes-how-to.md          # Mode 1: Technical tutorial with real test data (900 words)
-    ├── without-notes-general.md      # Mode 2: General overview with zero fake claims (900 words)
+├── agents/
+│   └── openai.yaml                   # OpenAI agent skills config
+│
+├── benchmarks/                       # Hand-written regression corpus (31 samples)
+│   ├── README.md                     # What the numbers mean and what they do not
+│   ├── results.json                  # Latest run
+│   └── fixtures/
+│       ├── human/
+│       ├── raw_llm/
+│       ├── skill_assisted/
+│       └── adversarial/              # Includes known misses on purpose
+│
+└── examples/                         # Verified reference articles
+    ├── with-notes-how-to.md          # Mode 1: Technical tutorial with real test data
+    ├── with-notes-how-to.claims.md   # Claims sidecar for with-notes-how-to.md
+    ├── without-notes-general.md      # Mode 2: General overview with zero fake claims
+    ├── claims-demo.md                # Claims-demo article (passes both checkers)
+    ├── claims-demo.claims.md         # Claims sidecar for claims-demo.md
+    ├── failing-secondary-source.md   # Must-fail example (book-summary numbers)
+    ├── failing-secondary-source.claims.md
     ├── multilingual-spanish-edition.md # Representative localized sample (Latin script)
     └── hindi-article.md              # Representative localized sample (Devanagari script)
 ```
@@ -90,7 +122,9 @@ The Spanish and Hindi articles are illustrative samples chosen to show localized
 ## Getting started
 
 ### 1. Install the skill
-Copy the `human-article-writer/` folder into your agent skills directory (for example, `.gemini/antigravity-ide/builtin/skills/` or your project `.agents/skills/`).
+Copy this repository folder into your agent skills directory (for example `.claude/skills/human-article-writer/`, `.gemini/antigravity-ide/builtin/skills/` or your project `.agents/skills/`). The folder must contain `SKILL.md`, `scripts/`, `references/` and `assets/`.
+
+Optional, for the command line anywhere: `pip install .` adds `human-article-writer` (the style checker), `haw-claims` and `haw-benchmark`.
 
 ### 2. Configure your site profile (optional)
 Fill in `assets/site-profile.md` with your site name, domain, and tool specifics. When defined, the skill automatically aligns with your technical domain.
@@ -115,39 +149,46 @@ The agent writes the draft, executes `scripts/check_article.py`, resolves flagge
 
 ## Running the linter manually
 
-The verification script requires Python 3.7+ and has zero third-party dependencies:
+Python 3.8+ and no third-party dependencies:
 
 ```bash
-# Standard check (content-driven adaptive length: checks substantive depth without rigid word quotas)
+# Standard check (content-driven length, no rigid word quota)
 python scripts/check_article.py draft.md --tool "MyTool"
 
-# Check with a specific target word count (e.g. 900 words ± 15%)
-python scripts/check_article.py draft.md --target 900 --tool "MyTool"
+# Style check and number provenance in one command (needs draft.claims.md when the draft has measured numbers)
+python scripts/check_article.py draft.md --claims-gate
 
-# Strict mode: fails if any first-hand experience claims lack real notes
+# Docs, roundups and guides where lists, tables and H3 are wanted
+python scripts/check_article.py draft.md --structure rich
+
+# No real notes were given: claimed experience becomes a hard failure
 python scripts/check_article.py draft.md --no-notes --strict
 
-# Check non-English articles (built-in support for 34 languages)
+# Other languages
 python scripts/check_article.py draft.md --lang es
-python scripts/check_article.py draft.md --lang de
-python scripts/check_article.py draft.md --lang ja
 
-# Machine-readable output for CI/CD pipelines
+# Machine-readable output
 python scripts/check_article.py draft.md --json
+python scripts/check_article.py draft.md --sarif > results.sarif
 ```
 
 ### CLI options
 
 | Flag | Default | Description |
 |---|---|---|
-| `--target INT` | `0` (content-driven) | Target word count. When `0`, evaluates substantive technical depth per section without imposing a rigid word quota. When `> 0`, enforces tolerance. |
-| `--tolerance FLOAT` | `0.15` | Acceptable word count variance (±15%) when `--target` is set |
-| `--tool STR` | `None` | Product name to check against self-promotion frequency |
-| `--max-tool INT` | `3` | Maximum allowed tool mentions across the article |
-| `--no-notes` | `False` | Converts claimed experience phrases from informational checks to hard failures |
-| `--lang CODE` | `en` | ISO 639-1 language code (e.g. `es`, `fr`, `de`, `hi`, `id`, `ja`) |
-| `--strict` | `False` | Returns exit code 1 on soft warnings as well as hard errors |
-| `--json` | `False` | Outputs results as structured JSON |
+| `--target INT` | `0` (content-driven) | Target word count. When `> 0`, enforces `--tolerance`. |
+| `--tolerance FLOAT` | `0.15` | Allowed variance when `--target` is set |
+| `--tool STR` | none | Product name, to check self-promotion frequency |
+| `--max-tool INT` | `3` | Maximum tool mentions |
+| `--no-notes` | off | Claimed first-hand experience becomes a FIX |
+| `--lang CODE` | `en` | Language code (any code works; 34 have phrase packs) |
+| `--structure plain\|rich` | `plain` | `rich` allows lists, bold, tables, H3 and a closing section |
+| `--claims-gate` | off | Also run `check_claims.py` on `<article>.claims.md` |
+| `--strict` | off | Exit 1 on CHECK items as well as FIX |
+| `--json` / `--sarif` | off | Structured output |
+| `--version` | | Print the version |
+
+Exit codes: `0` clean, `1` FIX found (or CHECK in `--strict`), `2` unreadable file or bad arguments.
 
 ---
 
@@ -158,16 +199,16 @@ The checker classifies findings into three tiers:
 - **FIX (Hard Failures)**:
   - Banned AI vocabulary and throat-clearing intros
   - Em dashes (`—`) and spaced hyphens (` -- `)
-  - Bulleted or numbered lists inside article prose
-  - Unnecessary boldface emphasis
-  - Markdown tables inside the body text
+  - In `plain` mode: bulleted or numbered lists, bold text and Markdown tables
   - Question-based opening sentences (*"Have you ever wondered...?"*)
   - Redundant conclusion sections (*"In summary"*, *"Final thoughts"*, *"Fazit"*, *"Kesimpulan"*)
   - One-line dramatic closers (*"Let that sink in"*, *"Read that again"*, *"That is the real win"*)
   - Experience claims made without input notes (in `--no-notes` mode)
 
 - **CHECK (Quality Warnings)**:
-  - Corporate filler words (*"leverage"*, *"utilize"*, *"comprehensive"*)
+  - Corporate filler words (*"utilize"*, *"comprehensive"*, *"navigate"*, *"robust"*)
+  - Generic claims (*"every team should consider it"*, *"a small change with a large payoff"*)
+  - Low specificity: fewer than a quarter of sentences carry a number, command, file, proper name or first-hand observation
   - Absolute privacy or security guarantees (*"100% safe"*, *"zero risk"*)
   - Sentence length monotony (average sentence length > 17 words or < 25% short sentences)
   - Shallow -ing participle riders (*", ensuring seamless workflows"*, *", highlighting the importance"*)
@@ -189,10 +230,11 @@ The checker classifies findings into three tiers:
 
 The linter and writing engine operate on a **two-tier architecture**:
 
-### Tier 1: 34 Curated Native Language Packs
-Includes out-of-the-box native banned-phrase lists, localized transition clichés, culturally tuned opinion dictionaries, and first-hand experience claim detectors for:
+### Tier 1: 34 phrase packs
 
-`ar` (Arabic), `bn` (Bengali), `cs` (Czech), `da` (Danish), `de` (German), `el` (Greek), `en` (English), `es` (Spanish), `fa` (Persian), `fi` (Finnish), `fr` (French), `he` (Hebrew), `hi` (Hindi), `hu` (Hungarian), `id` (Indonesian), `it` (Italian), `ja` (Japanese), `ko` (Korean), `ms` (Malay), `nl` (Dutch), `no` (Norwegian), `pl` (Polish), `pt` (Portuguese), `ro` (Romanian), `ru` (Russian), `sv` (Swedish), `sw` (Swahili), `th` (Thai), `tl` (Tagalog), `tr` (Turkish), `uk` (Ukrainian), `ur` (Urdu), `vi` (Vietnamese), `zh` (Chinese).
+English is the deepest list (45 hard-banned and 34 soft phrases). The other 33 are starter lists of roughly 40 to 60 AI cliches each, so treat their phrase checks as a first pass and extend them for your own use. Packs: `ar`, `bn`, `cs`, `da`, `de`, `el`, `en`, `es`, `fa`, `fi`, `fr`, `he`, `hi`, `hu`, `id`, `it`, `ja`, `ko`, `ms`, `nl`, `no`, `pl`, `pt`, `ro`, `ru`, `sv`, `sw`, `th`, `tl`, `tr`, `uk`, `ur`, `vi`, `zh`.
+
+Two pack formats are supported: sectioned (`[hard]` / `[soft]`) and pipe lines (`robotic phrase | natural alternative`, all treated as hard). `python scripts/audit_packs.py` fails on a dead, thin or duplicate-ridden pack, and CI runs it.
 
 ### Tier 2: Universal Extensible Architecture (100+ Additional Languages)
 For any other language supported by modern LLMs or Google Translate (e.g. Marathi, Tamil, Telugu, Estonian, Latvian, Lithuanian, Slovak, etc.):
@@ -204,14 +246,17 @@ For any other language supported by modern LLMs or Google Translate (e.g. Marath
 
 ## Automated testing
 
-The project includes an automated test suite verifying tokenization, regex markers, code block fence isolation, section variance, claimed experience enforcement, and CLI exit codes with zero third-party dependencies:
-
 ```bash
-# Run the complete test suite
-python -m unittest discover tests
+python -m unittest discover tests      # 119 tests
+python scripts/audit_packs.py          # every language pack is live
+python scripts/run_benchmark.py --check
 ```
 
-A GitHub Actions workflow (`.github/workflows/ci.yml`) runs the test suite across Python 3.10 to 3.13 on every push and pull request, and lints all bundled examples to keep them passing clean.
+GitHub Actions (`.github/workflows/ci.yml`) runs the suite on Python 3.8 to 3.13, lints the bundled examples, runs both claims examples (one must pass, one must fail), audits the packs, runs the benchmark gate, flake8 for real errors, and installs the built wheel in a clean environment to run the CLI.
+
+### Benchmark
+
+`benchmarks/` holds 31 hand-written samples (human, skill-assisted, raw LLM, adversarial). It is a regression corpus for this checker, not a measurement of any third-party AI detector. The core set scores precision 1.0 and recall 1.0, which shows the rules are consistent with each other. The adversarial set is the honest number: 5 of 7 samples are caught, and two are known misses kept on purpose. Details in [benchmarks/README.md](benchmarks/README.md).
 
 ---
 

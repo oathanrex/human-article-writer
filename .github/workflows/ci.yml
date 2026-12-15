@@ -2,36 +2,29 @@ name: CI
 
 on:
   push:
-    branches: [main, master]
+    branches: [main]
   pull_request:
-    branches: [main, master]
 
 jobs:
   test:
-    name: Test (Python ${{ matrix.python-version }})
+    name: Tests (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        # Validate the project across active Python versions on GitHub runners.
-        python-version: ["3.10", "3.11", "3.12", "3.13"]
-
+        python-version: ["3.8", "3.9", "3.10", "3.11", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: Verify the checker runs
-        run: python scripts/check_article.py --help
+      - name: Run the full test suite
+        run: python -m unittest discover tests -v
 
-      - name: Run the test suite
-        run: python -m unittest discover tests
-
-  lint-examples:
-    name: Lint bundled examples
+  examples:
+    name: Bundled examples stay clean
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -40,15 +33,11 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Ensure bundled examples pass the checker clean
-        run: |
-          python scripts/check_article.py examples/with-notes-how-to.md --tool "ExampleTool"
-          python scripts/check_article.py examples/without-notes-general.md --no-notes
-          python scripts/check_article.py examples/multilingual-spanish-edition.md --lang es
-          python scripts/check_article.py examples/hindi-article.md --lang hi
+      - name: Lint every example (flags per example live in scripts/lint_hook.py)
+        run: python scripts/lint_hook.py examples/*.md
 
   claims:
-    name: claims have receipts
+    name: Claims have receipts
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -57,12 +46,12 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: the clean example must pass (exit 0)
+      - name: The clean example must pass (exit 0)
         run: |
           python scripts/check_claims.py --article examples/claims-demo.md \
             --claims examples/claims-demo.claims.md
 
-      - name: the book-summary example must fail (exit 1), and say why
+      - name: The book-summary example must fail (exit 1), and say why
         run: |
           set +e
           python scripts/check_claims.py --article examples/failing-secondary-source.md \
@@ -72,5 +61,77 @@ jobs:
           grep -q "number from a book-summary source" claims.txt
           grep -q "no source" claims.txt
 
-      - name: the claims tests
-        run: python -m unittest tests.test_claims -v
+      - name: The claims gate in check_article.py agrees
+        run: |
+          python scripts/check_article.py examples/claims-demo.md --claims-gate > /dev/null
+          set +e
+          python scripts/check_article.py examples/failing-secondary-source.md --claims-gate > /dev/null
+          test $? -eq 1
+
+  language-packs:
+    name: Language packs are live
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Audit all packs (none dead, none thin, no duplicates)
+        run: python scripts/audit_packs.py
+
+  benchmark:
+    name: Benchmark regression gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run the benchmark (fails on any misclassified core sample)
+        run: python scripts/run_benchmark.py --check --output /tmp/results.json
+
+      - name: Diagnostics scripts run cleanly
+        run: |
+          python scripts/check_stylometry.py examples/with-notes-how-to.md > /dev/null
+          python scripts/site_audit.py --profile assets/site-profile.md \
+            --articles examples/with-notes-how-to.md examples/without-notes-general.md > /dev/null
+
+  lint:
+    name: flake8 (real errors only)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install flake8
+      - run: flake8 --select=E9,F,W6 scripts tests
+
+  packaging:
+    name: Wheel installs and the CLI works
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: pyproject.toml parses
+        run: python -c "import tomllib; tomllib.load(open('pyproject.toml','rb'))"
+
+      - name: Install the package into a clean venv and lint a bad draft
+        run: |
+          python -m venv /tmp/venv
+          /tmp/venv/bin/pip install .
+          printf '# T\n\nIn conclusion, it is crucial.\n\n## A\n\nFurthermore this works.\n' > /tmp/bad.md
+          set +e
+          /tmp/venv/bin/human-article-writer /tmp/bad.md | tee /tmp/out.txt
+          test ${PIPESTATUS[0]} -eq 1
+          grep -q 'banned phrase "furthermore"' /tmp/out.txt
