@@ -90,6 +90,19 @@ Every draft with measured numbers gets a claims table next to it (`<draft>.claim
 
 A draft that fails the claims gate is not ready. Say so instead of delivering it.
 
+### 4c. De-template & locale pass (mandatory)
+
+Reread the draft once as a skeptical editor hunting for model cadence:
+
+- Cut performed-candour staging (`"the honest answer"`, `"let's be real"`, `"the truth is"`, `"nobody talks about"`, `"most guides skip"`) and self-aware hedge tags (`"your mileage may vary"`, `"take this with a grain of salt"`). State the point directly.
+- Delete mini Q&A fragments (*"Boring? Yes."*) except at most one.
+- Check locale lock: one target market, one currency, one spelling system, matching local examples.
+- Check stats: add year/sample/country context and include at least one counterpoint fact where relevant instead of stacking stats purely as decoration.
+- Rotate opening and ending shapes across drafts; never repeat the same hook-and-pivot pattern.
+- Verify zero unfinished placeholders (`[ADD ...]`, `[insert ...]`, `TODO`, `XX%`) remain in the article body.
+
+Re-run `check_article.py` after any edits.
+
 ### 5. Deliver
 
 Show the article in chat unless the user wants a file. Then add a "before you publish" note after a rule, 4 lines at most: real details to add, claims to verify, where screenshots go, internal links. Do not recite the style rules back.
@@ -120,7 +133,7 @@ Word count does not fix thin content. Original screenshots, real numbers and spe
 
 ## Languages
 
-English has the deepest list (45 hard, 34 soft phrases). The other 33 packs in `references/banned-phrases-<lang>.txt` are starter lists of roughly 40 to 60 phrases each, so treat their phrase checks as a first pass. Structural checks (rhythm, section variance, lists, invisible characters, honesty checks) work for any code passed to `--lang`. Hindi/Hinglish (`--lang hi`) has Devanagari and romanized entries and also loads the English lists, because Hinglish mixes English freely. Everyday phrases such as "sabse pehle" are deliberately not banned. To extend a language, add entries to its pack and run `python3 scripts/audit_packs.py`.
+English has the deepest list (52 hard, 34 soft phrases). The other 33 packs in `references/banned-phrases-<lang>.txt` are starter lists of roughly 40 to 60 phrases each, so treat their phrase checks as a first pass. Structural checks (rhythm, section variance, lists, invisible characters, honesty checks) work for any code passed to `--lang`. Hindi/Hinglish (`--lang hi`) has Devanagari and romanized entries and also loads the English lists, because Hinglish mixes English freely. Everyday phrases such as "sabse pehle" are deliberately not banned. To extend a language, add entries to its pack and run `python3 scripts/audit_packs.py`.
 
 ## What this skill does not do
 

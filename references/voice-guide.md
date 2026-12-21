@@ -116,14 +116,18 @@ Surface word edits only scratch the top layer of AI tells. The deepest, most dur
 1. **Never state a moral or lesson:** AI compulsively moralizes (*"The lesson here is..."*, *"What this means for you..."*, *"And that's why it matters..."*). Real practitioners lay out what happened, what broke, and what fixed it. Let the reader draw their own conclusion.
 2. **No tidy endings:** AI tries to resolve every tension and end with a neat philosophical wrap-up (*"In the end..."*, *"At the end of the day..."*, *"Looking back..."*). Real technical articles end when the final step is explained.
 3. **Drop unnamed authority claims:** Never write *"experts suggest"*, *"studies show"*, or *"researchers argue"* without naming the specific study or author. Either cite the exact tool/benchmark or state the fact directly as a practitioner observation.
+4. **Locale lock (zero mixed signals):** Lock one target market (country, currency, spelling system, platforms, laws). Never mix *"rupee or dollar"*, `colour`/`color`, or foreign examples on a region-targeted article.
+5. **Counterpoint stats & context:** Don't stack stats that only decorate a conclusion you already decided. State what a number does not show (sample, year, country), and include at least one fact that complicates the main point when data supports it.
+6. **Zero unfinished placeholders:** Never ship `[ADD YOUR EXAMPLE]`, `[insert ...]`, `TODO`, or `XX%` inside article body text. Put suggested spots for user-supplied examples in a separate note after the article.
 
 ## Self-review pass
 
 Before delivering, read each section once as a friend would, and check:
 
 1. Does any sentence sound like a brochure? Rewrite it the way you'd say it out loud.
-2. Do two sections start or end the same way? Change one.
+2. Do two sections start or end the same way? Change one. Rotate opening and ending shapes across drafts (never repeat the same hook-and-pivot opener).
 3. Is every number and claim backed by the user's outline or notes, or clearly generic?
 4. Is there an opinion in most sections, with different wording each time?
 5. Does the tool get mentioned once or twice, where it actually fits?
 6. Does the last section end by itself, without a wrap-up?
+7. Are there any locale leaks (mixed currency/spelling), performed-candour tells (`"the honest answer"`, `"let's be real"`, `"nobody talks about"`), or unfinished placeholders (`TODO`, `[ADD ...]`, `XX%`)?
