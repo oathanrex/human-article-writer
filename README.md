@@ -3,7 +3,7 @@
 An AI writing skill and CLI linter that produces blog posts and technical guides in an authentic, conversational voice. It removes robotic AI phrasing, pushes for specific detail instead of generic filler, and blocks fabricated experience claims and unsourced numbers. English has the deepest checks, 33 more languages have starter phrase packs, and the structural checks work for any language code.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
+[![Tested on Python 3.10-3.13](https://img.shields.io/badge/python-3.10--3.13-blue.svg)](https://www.python.org/downloads/)
 [![CI](https://github.com/oathanrex/human-article-writer/actions/workflows/ci.yml/badge.svg)](https://github.com/oathanrex/human-article-writer/actions/workflows/ci.yml)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
@@ -65,7 +65,7 @@ human-article-writer/
 │
 ├── .github/
 │   └── workflows/
-│       └── ci.yml                    # Tests (Python 3.8 to 3.13), examples, claims, packs, benchmark, packaging
+│       └── ci.yml                    # Tests (Python 3.10–3.13), examples, claims, packs, benchmark, packaging
 │
 ├── docs/
 │   └── CLAIMS.md                     # Claims-table spec: five source types, four rules
@@ -160,7 +160,7 @@ The agent writes the draft, executes `scripts/check_article.py`, resolves flagge
 
 ## Running the linter manually
 
-Python 3.8+ and no third-party dependencies:
+Tested on Python 3.10–3.13 with no third-party dependencies:
 
 ```bash
 # Standard check (content-driven length, no rigid word quota)
@@ -263,7 +263,7 @@ python scripts/audit_packs.py          # every language pack is live
 python scripts/run_benchmark.py --check
 ```
 
-GitHub Actions (`.github/workflows/ci.yml`) runs the suite on Python 3.8 to 3.13, lints the bundled examples, runs both claims examples (one must pass, one must fail), audits the packs, runs the benchmark gate, flake8 for real errors, and installs the built wheel in a clean environment to run the CLI.
+GitHub Actions (`.github/workflows/ci.yml`) runs the suite on Python 3.10–3.13, lints the bundled examples, runs both claims examples (one must pass, one must fail), audits the packs, runs the benchmark gate, flake8 for real errors, and installs the built wheel in a clean environment to run the CLI.
 
 ### Benchmark
 
